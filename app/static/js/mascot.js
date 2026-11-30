@@ -202,16 +202,15 @@ const universalMic = new MicCapture({
   },
   onError: (msg) => {
     listening = false;
-    sessionStorage.setItem("vaani_active", "0");
     if (mascotBtn) mascotBtn.dataset.state = "idle";
     showPill(msg);
   },
 });
 
-async function toggleUniversalMic(forceStart = false) {
+async function toggleUniversalMic(forceStart = false, isAuto = false) {
   if (listening && !forceStart) {
     listening = false;
-    sessionStorage.setItem("vaani_active", "0");
+    sessionStorage.setItem("vaani_explicit_off", "1");
     universalMic.stop();
     if (mascotBtn) {
       mascotBtn.dataset.state = "idle";
@@ -223,13 +222,12 @@ async function toggleUniversalMic(forceStart = false) {
   if (listening) return;
 
   listening = true;
-  sessionStorage.setItem("vaani_active", "1");
+  if (!isAuto) sessionStorage.removeItem("vaani_explicit_off");
   if (mascotBtn) mascotBtn.dataset.state = "listening";
   showPill("Vaani is listening...", true);
   const ok = await universalMic.start();
   if (!ok) {
     listening = false;
-    sessionStorage.setItem("vaani_active", "0");
     if (mascotBtn) mascotBtn.dataset.state = "idle";
   }
 }
@@ -321,12 +319,20 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+function triggerVaaniShortcut(isAuto = false) {
+  if (sessionStorage.getItem("vaani_explicit_off") === "1") return;
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "m", ctrlKey: true, bubbles: true })
+  );
+  if (isAuto && !listening) {
+    toggleUniversalMic(true, true);
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   greetOnLoad();
   startWakeWordListener();
-  if (sessionStorage.getItem("vaani_active") !== "0") {
-    toggleUniversalMic(true);
-  }
+  triggerVaaniShortcut(true);
 });
 
 window.addEventListener(
@@ -334,8 +340,8 @@ window.addEventListener(
   () => {
     greetOnLoad();
     startWakeWordListener();
-    if (!listening && sessionStorage.getItem("vaani_active") !== "0") {
-      toggleUniversalMic(true);
+    if (!listening && sessionStorage.getItem("vaani_explicit_off") !== "1") {
+      toggleUniversalMic(true, true);
     }
   },
   { once: true }
