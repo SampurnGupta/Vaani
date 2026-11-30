@@ -81,6 +81,28 @@
             <button id="btn-lookup" class="btn btn-primary" type="button">Look up &amp; send OTP</button>
             <button id="btn-to-consult" class="btn" type="button">Preview Consult &rarr;</button>
           </div>
+
+          <div id="otp-panel" class="card stack-sm hidden" style="padding:var(--space-4);background:var(--bg);">
+            <div id="lookup-status" class="muted"></div>
+            <div id="new-patient-fields" class="stack-sm hidden">
+              <div>
+                <label class="field-label" for="patient-name-input">Patient full name (new patient)</label>
+                <input id="patient-name-input" class="input" type="text" placeholder="e.g. Priya Verma">
+              </div>
+              <label class="row" style="gap:8px;cursor:pointer;">
+                <input id="patient-consent-checkbox" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent);">
+                <span style="font-size:14px;">Patient consents to recording transcript (no audio stored)</span>
+              </label>
+            </div>
+            <div>
+              <label class="field-label" for="otp-code-input">Enter 6-digit OTP</label>
+              <div class="row">
+                <input id="otp-code-input" class="input tabular" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="max-width:180px;letter-spacing:0.15em;font-size:20px;">
+                <button id="btn-verify-otp" class="btn btn-primary" type="button">Verify OTP</button>
+              </div>
+            </div>
+            <div id="otp-error" class="phone-reason"></div>
+          </div>
         </div>
 
         <!-- STATE 2: CONSULT -->
@@ -203,7 +225,7 @@
           <div class="patient-phone-bar"></div>
           <div class="patient-sms">
             <span>Your Vaani code is</span>
-            <span class="patient-sms-code">482917</span>
+            <span id="sim-otp-code" class="patient-sms-code">------</span>
           </div>
           <p class="muted" style="margin: var(--space-2) 0 0 0;">Demo: in production this arrives by SMS/WhatsApp.</p>
         </div>

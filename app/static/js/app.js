@@ -5,6 +5,9 @@ let currentStep = "start";
 let runtimeConfig = { demo_mode: true, modes: { stt: "demo" } };
 let isListening = false;
 let demoTimers = [];
+let activeChallengeId = null;
+let activeSessionToken = null;
+let activePatient = null;
 
 function setStep(stepName) {
   currentStep = stepName;
@@ -67,7 +70,100 @@ async function fillPhoneFromSpoken(text) {
     for (let i = 0; i < digits.length; i++) {
       const t = setTimeout(() => {
         input.value = formatFiveFive(digits.slice(0, i + 1));
-        validatePhoneInput();
+        async function handleLookupAndOtp() {
+  const phoneVal = document.getElementById("phone-input")?.value || "";
+  const otpPanel = document.getElementById("otp-panel");
+  const lookupStatus = document.getElementById("lookup-status");
+  const newFields = document.getElementById("new-patient-fields");
+  const simCode = document.getElementById("sim-otp-code");
+  const otpErr = document.getElementById("otp-error");
+  if (otpErr) otpErr.textContent = "";
+
+  try {
+    const lookupRes = await fetch("/api/patients/lookup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: phoneVal }),
+    });
+    const lookupData = await lookupRes.json();
+    if (!lookupRes.ok) {
+      showSttError(lookupData.detail || "Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+
+    const otpRes = await fetch("/api/otp/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: lookupData.normalized_phone }),
+    });
+    const otpData = await otpRes.json();
+    if (!otpRes.ok) {
+      showSttError(otpData.detail || "Could not send OTP.");
+      return;
+    }
+
+    activeChallengeId = otpData.challenge_id;
+    if (simCode && otpData.demo_code) {
+      simCode.textContent = otpData.demo_code;
+    }
+    if (lookupStatus) {
+      lookupStatus.textContent = lookupData.exists
+        ? `Returning patient: ${lookupData.name}`
+        : "New patient — enter name and consent below.";
+    }
+    newFields?.classList.toggle("hidden", Boolean(lookupData.exists));
+    otpPanel?.classList.remove("hidden");
+    document.getElementById("otp-code-input")?.focus();
+  } catch {
+    showSttError("Network error during lookup. Please try again.");
+  }
+}
+
+async function handleVerifyOtp() {
+  const otpErr = document.getElementById("otp-error");
+  if (otpErr) otpErr.textContent = "";
+  if (!activeChallengeId) {
+    if (otpErr) otpErr.textContent = "Request an OTP first.";
+    return;
+  }
+
+  const code = (document.getElementById("otp-code-input")?.value || "").trim();
+  const newFieldsVisible = !document.getElementById("new-patient-fields")?.classList.contains("hidden");
+  const name = document.getElementById("patient-name-input")?.value?.trim() || null;
+  const consent = Boolean(document.getElementById("patient-consent-checkbox")?.checked);
+  const lang = document.getElementById("lang-select")?.value || "en-IN";
+
+  try {
+    const res = await fetch("/api/otp/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        challenge_id: activeChallengeId,
+        code,
+        name: newFieldsVisible ? name : null,
+        consent: newFieldsVisible ? consent : false,
+        preferred_language: lang,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (otpErr) otpErr.textContent = data.detail || "OTP verification failed.";
+      return;
+    }
+
+    activeSessionToken = data.session_token;
+    activePatient = data.patient;
+    const railName = document.getElementById("rail-name");
+    const railPhone = document.getElementById("rail-phone");
+    if (railName) railName.textContent = data.patient.name;
+    if (railPhone) railPhone.textContent = `${data.patient.phone} • ${data.is_new ? "New patient" : "Verified"}`;
+    setStep("consult");
+  } catch {
+    if (otpErr) otpErr.textContent = "Network error verifying OTP.";
+  }
+}
+
+validatePhoneInput();
       }, i * 120);
       demoTimers.push(t);
     }
@@ -275,7 +371,15 @@ document.getElementById("btn-end-visit")?.addEventListener("click", () => {
   setStep("review");
 });
 document.getElementById("btn-approve-send")?.addEventListener("click", () => setStep("sent"));
-document.getElementById("btn-new-visit")?.addEventListener("click", () => setStep("start"));
+document.getElementById("btn-new-visit")?.addEventListener("click", () => {
+  activeChallengeId = null;
+  activeSessionToken = null;
+  activePatient = null;
+  document.getElementById("otp-panel")?.classList.add("hidden");
+  setStep("start");
+});
+document.getElementById("btn-lookup")?.addEventListener("click", handleLookupAndOtp);
+document.getElementById("btn-verify-otp")?.addEventListener("click", handleVerifyOtp);
 document.getElementById("phone-input")?.addEventListener("input", validatePhoneInput);
 document.getElementById("orb-start")?.addEventListener("click", toggleListening);
 document.getElementById("orb-consult")?.addEventListener("click", toggleListening);
@@ -291,6 +395,99 @@ document.addEventListener("keydown", (e) => {
     toggleListening();
   }
 });
+
+async function handleLookupAndOtp() {
+  const phoneVal = document.getElementById("phone-input")?.value || "";
+  const otpPanel = document.getElementById("otp-panel");
+  const lookupStatus = document.getElementById("lookup-status");
+  const newFields = document.getElementById("new-patient-fields");
+  const simCode = document.getElementById("sim-otp-code");
+  const otpErr = document.getElementById("otp-error");
+  if (otpErr) otpErr.textContent = "";
+
+  try {
+    const lookupRes = await fetch("/api/patients/lookup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: phoneVal }),
+    });
+    const lookupData = await lookupRes.json();
+    if (!lookupRes.ok) {
+      showSttError(lookupData.detail || "Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+
+    const otpRes = await fetch("/api/otp/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: lookupData.normalized_phone }),
+    });
+    const otpData = await otpRes.json();
+    if (!otpRes.ok) {
+      showSttError(otpData.detail || "Could not send OTP.");
+      return;
+    }
+
+    activeChallengeId = otpData.challenge_id;
+    if (simCode && otpData.demo_code) {
+      simCode.textContent = otpData.demo_code;
+    }
+    if (lookupStatus) {
+      lookupStatus.textContent = lookupData.exists
+        ? `Returning patient: ${lookupData.name}`
+        : "New patient — enter name and consent below.";
+    }
+    newFields?.classList.toggle("hidden", Boolean(lookupData.exists));
+    otpPanel?.classList.remove("hidden");
+    document.getElementById("otp-code-input")?.focus();
+  } catch {
+    showSttError("Network error during lookup. Please try again.");
+  }
+}
+
+async function handleVerifyOtp() {
+  const otpErr = document.getElementById("otp-error");
+  if (otpErr) otpErr.textContent = "";
+  if (!activeChallengeId) {
+    if (otpErr) otpErr.textContent = "Request an OTP first.";
+    return;
+  }
+
+  const code = (document.getElementById("otp-code-input")?.value || "").trim();
+  const newFieldsVisible = !document.getElementById("new-patient-fields")?.classList.contains("hidden");
+  const name = document.getElementById("patient-name-input")?.value?.trim() || null;
+  const consent = Boolean(document.getElementById("patient-consent-checkbox")?.checked);
+  const lang = document.getElementById("lang-select")?.value || "en-IN";
+
+  try {
+    const res = await fetch("/api/otp/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        challenge_id: activeChallengeId,
+        code,
+        name: newFieldsVisible ? name : null,
+        consent: newFieldsVisible ? consent : false,
+        preferred_language: lang,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (otpErr) otpErr.textContent = data.detail || "OTP verification failed.";
+      return;
+    }
+
+    activeSessionToken = data.session_token;
+    activePatient = data.patient;
+    const railName = document.getElementById("rail-name");
+    const railPhone = document.getElementById("rail-phone");
+    if (railName) railName.textContent = data.patient.name;
+    if (railPhone) railPhone.textContent = `${data.patient.phone} • ${data.is_new ? "New patient" : "Verified"}`;
+    setStep("consult");
+  } catch {
+    if (otpErr) otpErr.textContent = "Network error verifying OTP.";
+  }
+}
 
 validatePhoneInput();
 loadConfig();
