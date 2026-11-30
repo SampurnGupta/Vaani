@@ -107,6 +107,17 @@
 
         <!-- STATE 2: CONSULT -->
         <div id="panel-consult" class="stack-md hidden">
+          <div id="previsit-brief" class="card stack-sm" style="padding:var(--space-4);background:var(--bg);">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Pre-visit brief</strong>
+              <span class="muted" id="brief-status-badge">Loading...</span>
+            </div>
+            <div id="brief-body" class="stack-sm">
+              <div class="skeleton w-80"></div>
+              <div class="skeleton w-60"></div>
+            </div>
+          </div>
+
           <div class="row" style="justify-content: space-between;">
             <div>
               <h2 class="stage-title">Live consultation</h2>
@@ -235,22 +246,8 @@
     <!-- HISTORY TAB -->
     <main id="history-view" class="card stack-md hidden" style="margin-top: var(--space-6);">
       <h2 class="stage-title">Patient visit history</h2>
-      <p class="story-card">
-        Aarav visited on <span class="date-chip">16 Oct</span> for seasonal viral fever and cough, and returned on
-        <span class="date-chip">10 Nov</span> for morning acidity. On <span class="date-chip">27 Nov</span>, mild fever recurred.
-        <span class="muted">Summary of recorded visits, not a diagnosis.</span>
-      </p>
-      <div class="facts-row">
-        <div class="fact-box"><div class="fact-label">Ongoing medicines</div><div class="fact-val">Pantoprazole 40 mg</div></div>
-        <div class="fact-box"><div class="fact-label">Follow-up due</div><div class="fact-val">In 5 days</div></div>
-        <div class="fact-box"><div class="fact-label">Last visit</div><div class="fact-val">3 days ago</div></div>
-      </div>
-      <div class="timeline">
-        <div class="timeline-node">
-          <strong>27 Nov — Recurring seasonal fever</strong>
-          <blockquote class="patient-quote">हल्का बुखार वापस आया है और कमजोरी लग रही है।</blockquote>
-          <div class="row"><span class="med-chip">Pantoprazole 40 mg</span><span class="med-chip">Dolo 650 mg</span></div>
-        </div>
+      <div id="history-content" class="stack-md">
+        <p class="muted">Verify patient OTP on the Visit tab to load their protected visit history.</p>
       </div>
     </main>
 

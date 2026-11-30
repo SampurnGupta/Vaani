@@ -158,8 +158,90 @@ async function handleVerifyOtp() {
     if (railName) railName.textContent = data.patient.name;
     if (railPhone) railPhone.textContent = `${data.patient.phone} • ${data.is_new ? "New patient" : "Verified"}`;
     setStep("consult");
+    await loadPatientBrief(data.patient.phone, data.session_token);
   } catch {
     if (otpErr) otpErr.textContent = "Network error verifying OTP.";
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function formatStoryWithDateChips(summary) {
+  return escapeHtml(summary)
+    .replace(/\[(\d{4}-\d{2}-\d{2})\]/g, '<span class="date-chip">$1</span>')
+    .replaceAll("\n", "<br>");
+}
+
+function renderBriefMarkup(brief) {
+  if (!brief || brief.visit_count === 0) {
+    return `<p class="muted" style="margin:0;">New patient, profile created.</p>`;
+  }
+
+  const medsText = (brief.ongoing_medicines || []).length
+    ? brief.ongoing_medicines.map((m) => `${m.name} ${m.strength || ""}`.trim()).join(", ")
+    : "None active";
+  const followUp = brief.follow_up_due || "Not specified";
+  const lastVisit = brief.last_visit || "—";
+
+  const nodesHtml = (brief.timeline || [])
+    .map((v) => {
+      const quotes = (v.symptoms || [])
+        .filter((s) => s.patient_quote)
+        .map((s) => `<blockquote class="patient-quote">${escapeHtml(s.patient_quote)}</blockquote>`)
+        .join("");
+      const meds = (v.medicines || [])
+        .map((m) => `<span class="med-chip">${escapeHtml(m.name)} ${escapeHtml(m.strength || "")}</span>`)
+        .join("");
+      return `
+        <details class="timeline-node" open>
+          <summary style="cursor:pointer;"><strong>${escapeHtml(v.date)}</strong> — ${escapeHtml(v.diagnosis_stated || "Recorded visit")}</summary>
+          ${quotes}
+          <div class="row" style="margin-top:6px;">${meds || '<span class="muted">No medicines recorded</span>'}</div>
+        </details>
+      `;
+    })
+    .join("");
+
+  return `
+    <p class="story-card">${formatStoryWithDateChips(brief.summary)}</p>
+    <div class="facts-row">
+      <div class="fact-box"><div class="fact-label">Ongoing medicines</div><div class="fact-val">${escapeHtml(medsText)}</div></div>
+      <div class="fact-box"><div class="fact-label">Follow-up due</div><div class="fact-val">${escapeHtml(followUp)}</div></div>
+      <div class="fact-box"><div class="fact-label">Last visit</div><div class="fact-val tabular">${escapeHtml(lastVisit)}</div></div>
+    </div>
+    <div class="timeline">${nodesHtml}</div>
+  `;
+}
+
+async function loadPatientBrief(phone, token) {
+  const briefBody = document.getElementById("brief-body");
+  const statusBadge = document.getElementById("brief-status-badge");
+  const historyContent = document.getElementById("history-content");
+  if (briefBody) {
+    briefBody.innerHTML = '<div class="skeleton w-80"></div><div class="skeleton w-60"></div>';
+  }
+
+  try {
+    const res = await fetch(`/api/patients/${encodeURIComponent(phone)}/brief`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to load brief");
+    const brief = await res.json();
+    const html = renderBriefMarkup(brief);
+    if (briefBody) briefBody.innerHTML = html;
+    if (historyContent) historyContent.innerHTML = html;
+    if (statusBadge) {
+      statusBadge.textContent = brief.visit_count
+        ? `${brief.visit_count} prior visit(s)${brief.cached ? " • cached" : ""}`
+        : "New patient";
+    }
+  } catch {
+    if (briefBody) briefBody.innerHTML = '<p class="muted">Unable to load pre-visit brief.</p>';
   }
 }
 
@@ -484,8 +566,90 @@ async function handleVerifyOtp() {
     if (railName) railName.textContent = data.patient.name;
     if (railPhone) railPhone.textContent = `${data.patient.phone} • ${data.is_new ? "New patient" : "Verified"}`;
     setStep("consult");
+    await loadPatientBrief(data.patient.phone, data.session_token);
   } catch {
     if (otpErr) otpErr.textContent = "Network error verifying OTP.";
+  }
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function formatStoryWithDateChips(summary) {
+  return escapeHtml(summary)
+    .replace(/\[(\d{4}-\d{2}-\d{2})\]/g, '<span class="date-chip">$1</span>')
+    .replaceAll("\n", "<br>");
+}
+
+function renderBriefMarkup(brief) {
+  if (!brief || brief.visit_count === 0) {
+    return `<p class="muted" style="margin:0;">New patient, profile created.</p>`;
+  }
+
+  const medsText = (brief.ongoing_medicines || []).length
+    ? brief.ongoing_medicines.map((m) => `${m.name} ${m.strength || ""}`.trim()).join(", ")
+    : "None active";
+  const followUp = brief.follow_up_due || "Not specified";
+  const lastVisit = brief.last_visit || "—";
+
+  const nodesHtml = (brief.timeline || [])
+    .map((v) => {
+      const quotes = (v.symptoms || [])
+        .filter((s) => s.patient_quote)
+        .map((s) => `<blockquote class="patient-quote">${escapeHtml(s.patient_quote)}</blockquote>`)
+        .join("");
+      const meds = (v.medicines || [])
+        .map((m) => `<span class="med-chip">${escapeHtml(m.name)} ${escapeHtml(m.strength || "")}</span>`)
+        .join("");
+      return `
+        <details class="timeline-node" open>
+          <summary style="cursor:pointer;"><strong>${escapeHtml(v.date)}</strong> — ${escapeHtml(v.diagnosis_stated || "Recorded visit")}</summary>
+          ${quotes}
+          <div class="row" style="margin-top:6px;">${meds || '<span class="muted">No medicines recorded</span>'}</div>
+        </details>
+      `;
+    })
+    .join("");
+
+  return `
+    <p class="story-card">${formatStoryWithDateChips(brief.summary)}</p>
+    <div class="facts-row">
+      <div class="fact-box"><div class="fact-label">Ongoing medicines</div><div class="fact-val">${escapeHtml(medsText)}</div></div>
+      <div class="fact-box"><div class="fact-label">Follow-up due</div><div class="fact-val">${escapeHtml(followUp)}</div></div>
+      <div class="fact-box"><div class="fact-label">Last visit</div><div class="fact-val tabular">${escapeHtml(lastVisit)}</div></div>
+    </div>
+    <div class="timeline">${nodesHtml}</div>
+  `;
+}
+
+async function loadPatientBrief(phone, token) {
+  const briefBody = document.getElementById("brief-body");
+  const statusBadge = document.getElementById("brief-status-badge");
+  const historyContent = document.getElementById("history-content");
+  if (briefBody) {
+    briefBody.innerHTML = '<div class="skeleton w-80"></div><div class="skeleton w-60"></div>';
+  }
+
+  try {
+    const res = await fetch(`/api/patients/${encodeURIComponent(phone)}/brief`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error("Failed to load brief");
+    const brief = await res.json();
+    const html = renderBriefMarkup(brief);
+    if (briefBody) briefBody.innerHTML = html;
+    if (historyContent) historyContent.innerHTML = html;
+    if (statusBadge) {
+      statusBadge.textContent = brief.visit_count
+        ? `${brief.visit_count} prior visit(s)${brief.cached ? " • cached" : ""}`
+        : "New patient";
+    }
+  } catch {
+    if (briefBody) briefBody.innerHTML = '<p class="muted">Unable to load pre-visit brief.</p>';
   }
 }
 

@@ -1,17 +1,69 @@
-"""Live LLM provider stub (implemented in Phase 5/7)."""
+"""Live LLM provider backed by Groq (OpenAI-compatible Chat Completions API)."""
 
 from __future__ import annotations
 
+import json
 from typing import Any
+
+import httpx
+
+GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+
+class LLMProviderError(Exception):
+    """Structured error from the LLM provider."""
+
+    def __init__(self, status_code: int, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.message = message
 
 
 class LiveLLMProvider:
-    """Placeholder for the live LLM adapter."""
+    """Groq LLM adapter using httpx."""
 
     mode: str = "live"
 
+    def __init__(self, api_key: str, model: str = "llama-3.3-70b-versatile") -> None:
+        self._api_key = api_key
+        self._model = model or "llama-3.3-70b-versatile"
+
+    async def _chat(
+        self, system_prompt: str, user_prompt: str, json_mode: bool = False
+    ) -> str:
+        if not self._api_key:
+            raise LLMProviderError(401, "LLM API key is not configured.")
+
+        payload: dict[str, Any] = {
+            "model": self._model,
+            "temperature": 0.1,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(GROQ_CHAT_URL, headers=headers, json=payload)
+
+        if resp.status_code >= 400:
+            raise LLMProviderError(resp.status_code, f"LLM provider error ({resp.status_code})")
+
+        data = resp.json()
+        choices = data.get("choices") or []
+        if not choices:
+            raise LLMProviderError(502, "LLM returned no choices.")
+        return str(choices[0]["message"]["content"]).strip()
+
     async def complete_json(self, system_prompt: str, user_prompt: str) -> dict[str, Any]:
-        raise NotImplementedError("Live LLM provider is not configured yet.")
+        raw = await self._chat(system_prompt, user_prompt, json_mode=True)
+        return json.loads(raw)
 
     async def complete_text(self, system_prompt: str, user_prompt: str) -> str:
-        raise NotImplementedError("Live LLM provider is not configured yet.")
+        return await self._chat(system_prompt, user_prompt, json_mode=False)

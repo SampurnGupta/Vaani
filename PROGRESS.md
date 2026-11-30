@@ -1,20 +1,18 @@
 # PROGRESS
 
-## Current phase: 4: Visit start, OTP, consent (complete) -> Next: Phase 5
+## Current phase: 5: Pre-visit brief (complete) -> Next: Phase 6
 
 ## Task log
-- [x] Gate 0-3 : evidence: `46 passed`, `gate-0` through `gate-3` tagged.
-- [x] 4.1-4.3 Start screen, OTP request/verify, consent capture : evidence: `app/services/session.py`, `app/routes/otp.py`, Start -> Lookup -> OTP -> Consent wired in `app/static/index.html` and `app/static/js/app.js`.
-- [x] 4.4 Session middleware + guarded brief endpoint : evidence: `require_patient_session` in `app/services/session.py`, `GET /api/patients/{phone}/brief` in `app/routes/patients.py`.
-- [x] Gate 4 checks : evidence: `.\.venv\Scripts\pytest.exe -q` -> `49 passed` (401 without session, 403 cross-phone, 401 expired session, 5-attempt OTP lock, new-patient consent_at, no duplicate returning patient); zero OTP logging in `app/`.
+- [x] Gate 0-4 : evidence: `49 passed`, `gate-0` through `gate-4` tagged.
+- [x] 5.1-5.2 services/brief.py + story_so_far.md + Groq LLM adapter + brief_cache : evidence: `app/services/brief.py`, `app/prompts/story_so_far.md`, `app/providers/llm/live.py` (`https://api.groq.com/openai/v1/chat/completions`, `llama-3.3-70b-versatile`), `app/config.py` (`GROQ_API_KEY` support).
+- [x] 5.3-5.4 Brief UI + History tab : evidence: pre-visit brief skeleton/render + expandable timeline with verbatim Devanagari/English quotes in `app/static/index.html` and `app/static/js/app.js`.
+- [x] Gate 5 checks : evidence: `.\.venv\Scripts\pytest.exe -q` -> `52 passed` (date-cited deterministic story, cached brief <2s, verbatim Devanagari quote, zero cross-patient leakage).
 
 ## Decisions
-- 2026-11-30 User specified **Groq** as the LLM provider (do not use Sarvam for LLM) for Phase 5/7.
-- 2026-11-30 Added `python-multipart>=0.0.12` to `requirements.txt` for FastAPI `UploadFile`/`Form`.
-- 2026-11-30 User-requested UI exception: subtle glassmorphism on `.card` and voice-to-text flowing transition from `/` to `/console`.
+- 2026-11-30 User specified **Groq** as the LLM provider (`GROQ_API_KEY`, default `llama-3.3-70b-versatile`) using `httpx` (no extra SDK dependency needed).
 
 ## Blockers / questions for the user
-- Optional: provide `GROQ_API_KEY` (or `LLM_API_KEY`) and `LLM_MODEL` (e.g. `llama-3.3-70b-versatile`) in `.env` when ready to test Live LLM in Phase 5/7; Demo mode works without keys.
+- None. Ready for Phase 6.
 
 ## Ideas (not built)
 

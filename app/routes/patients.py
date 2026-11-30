@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.db import db_session, get_patient_by_phone, get_visits_for_patient
+from app.services.brief import get_or_build_brief
 from app.services.phone import normalize_indian_phone
 from app.services.session import extract_bearer_token, require_patient_session
 
@@ -45,7 +46,7 @@ def lookup_patient(payload: PatientLookupRequest) -> PatientLookupResponse:
 
 
 @router.get("/{phone}/brief")
-def get_patient_brief(
+async def get_patient_brief(
     phone: str,
     token: str | None = Depends(extract_bearer_token),
 ) -> dict[str, Any]:
@@ -56,12 +57,4 @@ def get_patient_brief(
         if patient is None:
             raise HTTPException(status_code=404, detail="Patient not found")
         visits = get_visits_for_patient(conn, int(patient["id"]))
-
-    return {
-        "patient": patient,
-        "visit_count": len(visits),
-        "summary": "Summary of recorded visits, not a diagnosis.",
-        "ongoing_medicines": [],
-        "follow_up_due": None,
-        "timeline": [],
-    }
+        return await get_or_build_brief(conn, patient, visits)

@@ -83,9 +83,12 @@ def load_settings() -> Settings:
     if stt_api_key and not stt_provider and sarvam_key:
         stt_provider = "sarvam"
 
-    llm_provider = os.getenv("LLM_PROVIDER", "").strip()
-    llm_api_key = os.getenv("LLM_API_KEY", "").strip()
-    llm_model = os.getenv("LLM_MODEL", "").strip()
+    llm_provider = os.getenv("LLM_PROVIDER", "").strip().lower()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    llm_api_key = os.getenv("LLM_API_KEY", "").strip() or groq_key
+    if llm_api_key and not llm_provider and groq_key:
+        llm_provider = "groq"
+    llm_model = os.getenv("LLM_MODEL", "").strip() or "llama-3.3-70b-versatile"
     twilio_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
     twilio_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
     twilio_from = os.getenv("TWILIO_WHATSAPP_FROM", "").strip()

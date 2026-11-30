@@ -14,6 +14,7 @@ def test_default_modes_are_all_demo(monkeypatch) -> None:
         "STT_API_KEY",
         "SARVAM_API_KEY",
         "LLM_API_KEY",
+        "GROQ_API_KEY",
         "TWILIO_ACCOUNT_SID",
         "TWILIO_AUTH_TOKEN",
         "TWILIO_WHATSAPP_FROM",
@@ -34,6 +35,7 @@ def test_stt_key_flips_only_stt_to_live(monkeypatch) -> None:
     for var in (
         "DEMO_MODE",
         "LLM_API_KEY",
+        "GROQ_API_KEY",
         "TWILIO_ACCOUNT_SID",
         "TWILIO_AUTH_TOKEN",
         "TWILIO_WHATSAPP_FROM",
@@ -69,6 +71,7 @@ def test_health_and_config_endpoints(monkeypatch) -> None:
     monkeypatch.delenv("STT_API_KEY", raising=False)
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     monkeypatch.delenv("LLM_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("DEMO_MODE", raising=False)
 
     client = TestClient(app)
