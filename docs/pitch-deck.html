@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vaani — Pitch Deck</title>
+  <style>
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #14161A;
+      background: #FBFAF7;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      padding: 56px 72px;
+      background:
+        radial-gradient(50% 45% at 90% 10%, rgba(15, 157, 122, 0.08), transparent 70%),
+        #FBFAF7;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+    }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #5B6068;
+      border-bottom: 1px solid #E8E6E0;
+      padding-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #E6F5F0;
+      color: #06483A;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 56px;
+      line-height: 1.1;
+      font-weight: 500;
+      margin: 0 0 18px 0;
+      color: #14161A;
+    }
+
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 38px;
+      line-height: 1.15;
+      font-weight: 500;
+      margin: 0 0 24px 0;
+      color: #14161A;
+    }
+
+    h3 {
+      font-size: 20px;
+      margin: 0 0 10px 0;
+      color: #06483A;
+    }
+
+    p {
+      font-size: 20px;
+      line-height: 1.45;
+      color: #3A3F47;
+      margin: 0;
+    }
+
+    .lead {
+      font-size: 24px;
+      line-height: 1.45;
+      color: #3A3F47;
+      max-width: 960px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E8E6E0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(20, 22, 26, 0.04);
+    }
+
+    .card-accent {
+      background: #E6F5F0;
+      border-color: rgba(15, 157, 122, 0.3);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+      font-size: 18px;
+      line-height: 1.4;
+      color: #14161A;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #E8E6E0;
+      font-size: 16px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 18px;
+      border-bottom: 1px solid #E8E6E0;
+      vertical-align: top;
+    }
+
+    th {
+      background: #E6F5F0;
+      color: #06483A;
+      font-weight: 600;
+    }
+
+    .stat-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 42px;
+      color: #0F9D7A;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #5B6068;
+      border-top: 1px solid #E8E6E0;
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Healthcare Access</span>
+      <span class="badge">Voice-First Clinical Memory</span>
+    </div>
+    <div>
+      <h1>Vaani</h1>
+      <p class="lead" style="font-family: Georgia, serif; font-size: 30px; color: #06483A; margin-bottom: 24px;">
+        Consultation memory for small clinics in India with no EMR.
+      </p>
+      <p class="lead">
+        The doctor talks naturally; the patient leaves with a clear, listenable record on WhatsApp; and the next visit starts with full context—while every data access key stays with the patient.
+      </p>
+    </div>
+    <div class="slide-foot">
+      <span>Not a prescribing or diagnostic tool — records &amp; structures only what the doctor said.</span>
+      <span>Slide 1 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — The Problem</span>
+      <span class="badge">Zero-EMR Reality</span>
+    </div>
+    <div>
+      <h2>Small clinics run without EMRs—and both sides pay the price</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>For Doctors (Hands &amp; Eyes Occupied)</h3>
+          <ul>
+            <li>Cannot type into software mid-consultation without breaking patient trust.</li>
+            <li>On revisits, no recall of prior medicines or the patient's exact past words.</li>
+            <li>Patients arrive saying <em>"give me the same medicine as last time"</em> with no slip.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>For Patients (Lost Clarity &amp; Adherence)</h3>
+          <ul>
+            <li>Forget which medicine to take morning vs. night, or before vs. after food.</li>
+            <li>Paper prescriptions get lost; handwritten notes cause dispensing errors.</li>
+            <li>Many patients cannot read English prescriptions and need voice in their own language.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Problem grounded in outpatient clinic workflows across India</span>
+      <span>Slide 2 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: SOLUTION & VOICE-FIRST UX -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Solution</span>
+      <span class="badge">100% Voice-Operated Flow</span>
+    </div>
+    <div>
+      <h2>An always-ready voice companion from intake to WhatsApp</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Voice Intake &amp; OTP</h3>
+          <p style="font-size:16px;">Vaani greets the doctor, captures patient name + phone by voice, repeats the number aloud for confirmation, and unlocks history via patient OTP.</p>
+        </div>
+        <div class="card">
+          <h3>2. Brief &amp; Live Consult</h3>
+          <p style="font-size:16px;">Returning visits open with a <strong>Story so far</strong> brief &amp; verbatim quotes. Continuous capture runs until the doctor says <em>"the consultation is over now."</em></p>
+        </div>
+        <div class="card">
+          <h3>3. Review, Send &amp; Listen</h3>
+          <p style="font-size:16px;">Source-linked draft + medicine diff. Vaani asks: <em>"Should I WhatsApp it or preview it?"</em> Patient opens <code>/r/&lt;token&gt;</code>, presses <strong>Listen</strong>, or saves PDF.</p>
+        </div>
+      </div>
+      <div class="card card-accent" style="margin-top: 20px; padding: 18px 24px;">
+        <strong>Interactive UI &amp; Companion:</strong> Calm, zero-CDN interface with subtle glassmorphism and an eye-tracking, speaking <strong>Vaani</strong> mascot (<code>"Vaani"</code> wake word / <code>Ctrl+M</code>) that operates across every screen.
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Every voice action also has a full keyboard &amp; mouse fallback</span>
+      <span>Slide 3 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: SAFETY, PRIVACY & PATIENT OWNERSHIP -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Trust &amp; Safety</span>
+      <span class="badge">Patient-Owned Access</span>
+    </div>
+    <div>
+      <h2>Safety guardrails and patient data ownership by design</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Clinical &amp; AI Safety</h3>
+          <ul>
+            <li><strong>Zero medical advice:</strong> LLM only restructures spoken facts; unstated values remain <code>null</code>.</li>
+            <li><strong>Uncertainty flags:</strong> Unmatched drug names or missing doses auto-flag <code>needs_review</code>.</li>
+            <li><strong>API-enforced approval:</strong> Sending or viewing reports returns <code>409 Conflict</code> until doctor approves.</li>
+            <li><strong>Line traceability:</strong> Every symptom &amp; medicine links to its exact transcript line.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Privacy &amp; Patient Control</h3>
+          <ul>
+            <li><strong>Patient holds the key:</strong> History endpoints require verified OTP consent &amp; 30-min session (<code>401/403</code> enforced).</li>
+            <li><strong>No audio stored:</strong> Audio chunks stay in memory only and are discarded immediately after STT.</li>
+            <li><strong>Secret-URL reports:</strong> 128-bit URL-safe tokens for patient-controlled viewing, listening, and PDF export.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Designed for alignment with India's DPDP Act 2023</span>
+      <span>Slide 4 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: USERS & MARKET -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Users &amp; Market</span>
+      <span class="badge">India Outpatient Focus</span>
+    </div>
+    <div>
+      <h2>Built for India's non-EMR outpatient ecosystem</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Primary User</h3>
+          <p style="font-size:17px;">Independent general practitioners and small neighbourhood clinics with high daily patient volume and zero EMR infrastructure.</p>
+        </div>
+        <div class="card">
+          <h3>Secondary User</h3>
+          <p style="font-size:17px;">Outpatients and family caregivers managing multi-visit acute &amp; chronic care who rely on WhatsApp and spoken regional languages.</p>
+        </div>
+        <div class="card">
+          <h3>Market Tailwinds</h3>
+          <p style="font-size:17px;">Backed by MoHFW / NITI Aayog outpatient clinic volume, ABDM digital health adoption, and TRAI / IAMAI smartphone &amp; WhatsApp reach.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Adoption wedge: zero hardware change—runs on any clinic laptop or phone browser</span>
+      <span>Slide 5 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: ARCHITECTURE & DEPENDENCIES -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Dependencies &amp; Risk</span>
+      <span class="badge">Graceful Degradation</span>
+    </div>
+    <div>
+      <h2>Modular provider architecture with zero single-point failures</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Provider / Layer</th>
+            <th>Purpose</th>
+            <th>Cost / Availability Risk</th>
+            <th>Built-In Fallback</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sarvam AI (<code>saaras:v4</code>)</strong></td>
+            <td>Multilingual &amp; Hinglish STT (<code>codemix</code>)</td>
+            <td>Starter credit limits / <code>429</code> rate limits</td>
+            <td>Rolling in-memory chunks + sample consultation fallback</td>
+          </tr>
+          <tr>
+            <td><strong>Groq (<code>openai/gpt-oss-20b</code>)</strong></td>
+            <td>Speaker diarization, JSON extraction, brief, translation</td>
+            <td>Free-tier RPM/TPM limits &amp; JSON variance</td>
+            <td>Pydantic validation + 1 repair retry + deterministic builder</td>
+          </tr>
+          <tr>
+            <td><strong>Twilio WhatsApp / <code>wa.me</code></strong></td>
+            <td>Deliver report link to patient</td>
+            <td>Sandbox opt-in / per-message cost</td>
+            <td>Zero-cost <code>wa.me</code> deep link + on-screen preview</td>
+          </tr>
+          <tr>
+            <td><strong>Browser <code>speechSynthesis</code></strong></td>
+            <td>Vaani assistant voice &amp; patient <strong>Listen</strong></td>
+            <td>Depends on OS-installed language voices</td>
+            <td>Clear inline notice when a regional voice is absent</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>Boots cleanly with zero API keys in Demo mode; upgrades automatically when keys are present</span>
+      <span>Slide 6 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: RESULTS ACHIEVED -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Execution &amp; Results</span>
+      <span class="badge">Verified End-to-End</span>
+    </div>
+    <div>
+      <h2>Working full-stack product, tested and deployment-ready</h2>
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-num">90</div>
+          <p style="font-size:16px;">Automated tests passing (phone/spoken digits, OTP lock, 409 guard, diff, translation, 25+ intents).</p>
+        </div>
+        <div class="card">
+          <div class="stat-num">5,600+</div>
+          <p style="font-size:16px;">Lines of authored Python, HTML, CSS &amp; vanilla ES modules—zero bundler, zero third-party CDN.</p>
+        </div>
+        <div class="card">
+          <div class="stat-num">Live AI</div>
+          <p style="font-size:16px;">Verified live Sarvam <code>saaras:v4</code> STT + Groq speaker diarization &amp; structured extraction.</p>
+        </div>
+        <div class="card">
+          <div class="stat-num">1-Click</div>
+          <p style="font-size:16px;">Docker Compose + Render HTTPS blueprint ready for live clinic browser testing.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Self-hosted fonts (Inter, Newsreader, Noto Sans Devanagari) &amp; inline SVG icons</span>
+      <span>Slide 7 / 8</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: LAUNCH PLAN & ROADMAP -->
+  <section class="slide">
+    <div class="slide-top">
+      <span><strong>Vaani</strong> — Launch Plan</span>
+      <span class="badge">Pilot to Scale</span>
+    </div>
+    <div>
+      <h2>Phased rollout from single-doctor clinics to ABDM</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Phase 1: Clinic Pilot</h3>
+          <ul>
+            <li>5–10 independent GPs (English + Hindi).</li>
+            <li>Measure consultation time saved &amp; doctor edit rate.</li>
+            <li>DPDP Act 2023 consent &amp; retention policy audit.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Phase 2: Production Infra</h3>
+          <ul>
+            <li>SMS/WhatsApp OTP &amp; approved WhatsApp Business templates.</li>
+            <li>Sarvam batch diarization (<code>with_diarization=True</code>).</li>
+            <li>Tamil, Telugu &amp; Bengali rollout.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Phase 3: Ecosystem</h3>
+          <ul>
+            <li>Encrypted-at-rest cloud storage &amp; report expiry controls.</li>
+            <li>Family caregiver delegation on shared numbers.</li>
+            <li>ABDM-compatible health record export.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Vaani — Voice-first consultation memory for every clinic</span>
+      <span>Slide 8 / 8</span>
+    </div>
+  </section>
+
+</body>
+</html>
