@@ -1,16 +1,17 @@
 # Vaani — Voice-First Consultation Memory for Clinics
 
-**Vaani** is a voice-first clinical memory built for small clinics in India that operate without an EMR. The doctor talks naturally; Vaani listens, structures, remembers, and delivers a clear, listenable care record to the patient—while **every data access key remains with the patient**.
+**Live App:** [https://vaani-7fs9.onrender.com/](https://vaani-7fs9.onrender.com/)
+
+**Vaani** is a voice-first clinical memory built for small clinics in India that operate without an EMR. The doctor talks naturally; Vaani listens, structures, remembers, and delivers a clear, listenable care record to the patient—while **the doctor stays in the loop** and **every data access key remains with the patient**.
 
 > Vaani never diagnoses, prescribes, or invents clinical advice. It only records, structures, and remembers what the doctor said, with mandatory doctor approval before anything is shared.
 
 ---
 
-## Why Vaani Matters (Impact)
+## Why Vaani Matters (Impact & Use Cases)
 
-- **For Doctors — Hands and eyes stay on the patient:** Zero mid-visit typing. A single voice companion (**Vaani**) handles intake, patient lookup, consultation capture, report review, and WhatsApp delivery.
-- **For Revisits — Instant clinical continuity:** Returning patients surface a **"Story so far"** brief citing visit dates, ongoing medicines, follow-up due, and verbatim patient quotes in their original script (English & Hindi).
-- **For Patients — Clarity, voice playback, and ownership:** Patients receive a clean Morning / Afternoon / Night schedule with food-timing cues on WhatsApp, can **Listen** aloud in their language, or save as PDF—and **all history access stays gated behind patient OTP consent and verification**.
+- **For Doctors — Pattern recall & staying in the loop:** Zero mid-visit typing. Returning patients surface a **"Story so far"** brief and visit timeline so doctors immediately spot recurring symptom patterns (e.g., recurring seasonal fever or acidity) and ongoing medicines. **The doctor always stays in the loop**—every field links to its transcript line and requires explicit doctor approval (`409 Conflict` before approval).
+- **For Patients — Zero pharmacist errors & full clarity:** Patients remember every medicine, dose, and Morning / Afternoon / Night + before/after-food schedule, eliminating illegible handwriting and **leaving zero scope for the wrong medicine to be dispensed by the pharmacist**. They can **Listen** aloud in their language or save as PDF—while **all history access stays gated behind patient OTP consent**.
 
 ---
 
@@ -88,5 +89,5 @@ pytest -q
 - **WhatsApp Business Platform:** Uses `wa.me` deep links and Twilio sandbox today; production uses approved WhatsApp Business API templates.
 - **Report Access Controls:** Secret 128-bit URL tokens today; production adds patient OTP/PIN verification and link expiry.
 - **Production Guardrails & Privacy:** Per-IP rate limiting, recording duration caps, spend limits, encryption at rest, retention policies, and full DPDP Act 2023 compliance.
-- **Diarization & Languages:** Live speaker labelling uses Groq LLM + manual click-to-flip to conserve STT credits; production adds Sarvam batch diarization (`with_diarization=True`) and expanded regional language TTS.
-- **Caregiver Access:** Shared family phone numbers and caregiver delegation are planned for future releases.
+- **Diarization & Future STT Readiness:** Live speaker labelling uses Groq LLM + manual click-to-flip to conserve STT credits; Vaani's modular provider architecture is **scalable by design** and ready to plug in **Wispr API** for ultra-low-latency dictation alongside Sarvam batch diarization (`with_diarization=True`) and expanded regional languages.
+- **Caregiver & Ecosystem Scale:** Containerized FastAPI + pluggable adapters scale cleanly to cloud Postgres, shared family/caregiver access, and ABDM-compatible health record export.

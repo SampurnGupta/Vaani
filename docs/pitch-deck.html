@@ -192,11 +192,14 @@
     </div>
     <div>
       <h1>Vaani</h1>
-      <p class="lead" style="font-family: Georgia, serif; font-size: 30px; color: #06483A; margin-bottom: 24px;">
+      <p class="lead" style="font-family: Georgia, serif; font-size: 30px; color: #06483A; margin-bottom: 18px;">
         Consultation memory for small clinics in India with no EMR.
       </p>
-      <p class="lead">
-        The doctor talks naturally; the patient leaves with a clear, listenable record on WhatsApp; and the next visit starts with full context—while every data access key stays with the patient.
+      <p class="lead" style="margin-bottom: 22px;">
+        The doctor talks naturally; the patient leaves with a clear, listenable record on WhatsApp; and the next visit starts with full context—while the doctor stays in the loop and every data access key stays with the patient.
+      </p>
+      <p style="font-size: 18px; color: #06483A; font-weight: 600;">
+        Live Deployment: https://vaani-7fs9.onrender.com/
       </p>
     </div>
     <div class="slide-foot">
@@ -215,19 +218,19 @@
       <h2>Small clinics run without EMRs—and both sides pay the price</h2>
       <div class="grid-2">
         <div class="card">
-          <h3>For Doctors (Hands &amp; Eyes Occupied)</h3>
+          <h3>For Doctors (Pattern Recall &amp; Control)</h3>
           <ul>
-            <li>Cannot type into software mid-consultation without breaking patient trust.</li>
-            <li>On revisits, no recall of prior medicines or the patient's exact past words.</li>
-            <li>Patients arrive saying <em>"give me the same medicine as last time"</em> with no slip.</li>
+            <li>Hands &amp; eyes stay on the patient—zero typing mid-visit.</li>
+            <li>Spot recurring clinical patterns across visits via the <strong>Story so far</strong> brief &amp; timeline.</li>
+            <li><strong>Doctor stays in the loop:</strong> source-linked review, <code>needs_review</code> flags, and mandatory approval.</li>
           </ul>
         </div>
         <div class="card">
-          <h3>For Patients (Lost Clarity &amp; Adherence)</h3>
+          <h3>For Patients (Zero Dispensing Errors)</h3>
           <ul>
-            <li>Forget which medicine to take morning vs. night, or before vs. after food.</li>
-            <li>Paper prescriptions get lost; handwritten notes cause dispensing errors.</li>
-            <li>Many patients cannot read English prescriptions and need voice in their own language.</li>
+            <li>Remember exact medicines, doses, Morning/Afternoon/Night &amp; before/after-food schedules.</li>
+            <li>Clear digital Latin-script drug names leave <strong>no scope for wrong medicine by the pharmacist</strong>.</li>
+            <li>One-tap <strong>Listen</strong> in their language + WhatsApp &amp; PDF, with patient-owned OTP access.</li>
           </ul>
         </div>
       </div>
@@ -406,8 +409,8 @@
           <p style="font-size:16px;">Verified live Sarvam <code>saaras:v4</code> STT + Groq speaker diarization &amp; structured extraction.</p>
         </div>
         <div class="card">
-          <div class="stat-num">1-Click</div>
-          <p style="font-size:16px;">Docker Compose + Render HTTPS blueprint ready for live clinic browser testing.</p>
+          <div class="stat-num">Live</div>
+          <p style="font-size:16px;">Deployed on Render HTTPS (<code>vaani-7fs9.onrender.com</code>) via Docker Compose &amp; blueprint.</p>
         </div>
       </div>
     </div>
@@ -424,7 +427,7 @@
       <span class="badge">Pilot to Scale</span>
     </div>
     <div>
-      <h2>Phased rollout from single-doctor clinics to ABDM</h2>
+      <h2>Scalable architecture built for future voice &amp; clinic scale</h2>
       <div class="grid-3">
         <div class="card">
           <h3>Phase 1: Clinic Pilot</h3>
@@ -435,17 +438,17 @@
           </ul>
         </div>
         <div class="card">
-          <h3>Phase 2: Production Infra</h3>
+          <h3>Phase 2: Future-Ready Stack</h3>
           <ul>
+            <li>Pluggable <strong>Wispr API</strong> STT integration for ultra-low-latency dictation alongside Sarvam batch diarization.</li>
             <li>SMS/WhatsApp OTP &amp; approved WhatsApp Business templates.</li>
-            <li>Sarvam batch diarization (<code>with_diarization=True</code>).</li>
             <li>Tamil, Telugu &amp; Bengali rollout.</li>
           </ul>
         </div>
         <div class="card">
-          <h3>Phase 3: Ecosystem</h3>
+          <h3>Phase 3: Scalable Ecosystem</h3>
           <ul>
-            <li>Encrypted-at-rest cloud storage &amp; report expiry controls.</li>
+            <li>Stateless containerized FastAPI + Postgres scale-out &amp; encryption at rest.</li>
             <li>Family caregiver delegation on shared numbers.</li>
             <li>ABDM-compatible health record export.</li>
           </ul>
