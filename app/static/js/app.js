@@ -8,6 +8,8 @@ let demoTimers = [];
 let activeChallengeId = null;
 let activeSessionToken = null;
 let activePatient = null;
+let activeVisitId = null;
+let transcriptSegments = [];
 
 function setStep(stepName) {
   currentStep = stepName;
@@ -153,10 +155,29 @@ async function handleVerifyOtp() {
 
     activeSessionToken = data.session_token;
     activePatient = data.patient;
+    transcriptSegments = [];
     const railName = document.getElementById("rail-name");
     const railPhone = document.getElementById("rail-phone");
     if (railName) railName.textContent = data.patient.name;
     if (railPhone) railPhone.textContent = `${data.patient.phone} • ${data.is_new ? "New patient" : "Verified"}`;
+
+    try {
+      const vRes = await fetch("/api/visits", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session_token}`,
+        },
+        body: JSON.stringify({ phone: data.patient.phone, report_language: lang }),
+      });
+      if (vRes.ok) {
+        const vData = await vRes.json();
+        activeVisitId = vData.visit_id;
+      }
+    } catch {
+      // keep UI flowing even if offline
+    }
+
     setStep("consult");
     await loadPatientBrief(data.patient.phone, data.session_token);
   } catch {
@@ -281,18 +302,55 @@ function setOrbState(state, labelText) {
 function appendTranscriptLine(seg) {
   const box = document.getElementById("transcript-box");
   if (!box) return;
+  if (transcriptSegments.length === 0) box.innerHTML = "";
+
+  const nextId = seg.id || transcriptSegments.length + 1;
+  const normalized = {
+    id: nextId,
+    speaker: seg.speaker || "unknown",
+    text: seg.text || "",
+    lang: seg.lang || (document.getElementById("lang-select")?.value || "en-IN"),
+    t_start: seg.t_start || 0,
+    t_end: seg.t_end || 0,
+  };
+  transcriptSegments.push(normalized);
+
   const line = document.createElement("div");
   line.className = "transcript-line";
-  line.dataset.speaker = seg.speaker || "unknown";
-  const tag = document.createElement("span");
+  line.dataset.speaker = normalized.speaker;
+  line.dataset.segmentId = String(nextId);
+
+  const tag = document.createElement("button");
+  tag.type = "button";
   tag.className = "speaker-tag";
-  tag.textContent = seg.speaker === "patient" ? "Patient" : seg.speaker === "doctor" ? "Doctor" : "Speaker";
+  tag.style.cssText = "background:none;border:0;padding:0;text-align:left;cursor:pointer;";
+  tag.title = "Click to flip Doctor / Patient";
+  tag.textContent = normalized.speaker === "patient" ? "Patient" : normalized.speaker === "doctor" ? "Doctor" : "Speaker";
+  tag.addEventListener("click", () => {
+    normalized.speaker = normalized.speaker === "doctor" ? "patient" : "doctor";
+    line.dataset.speaker = normalized.speaker;
+    tag.textContent = normalized.speaker === "patient" ? "Patient" : "Doctor";
+  });
+
   const body = document.createElement("span");
-  body.textContent = seg.text;
+  body.textContent = normalized.text;
   line.appendChild(tag);
   line.appendChild(body);
   box.appendChild(line);
-  box.scrollTop = box.scrollHeight;
+
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  if (nearBottom) {
+    box.scrollTop = box.scrollHeight;
+  } else {
+    document.getElementById("btn-jump-latest")?.classList.remove("hidden");
+  }
+
+  if (/(end visit|consultation khatam)[.!?]?$/i.test(normalized.text.trim())) {
+    const chip = document.querySelector('.cmd-chip[data-cmd="end_visit"]');
+    chip?.classList.add("is-recognised");
+    setTimeout(() => chip?.classList.remove("is-recognised"), 1200);
+    endVisitAndSave();
+  }
 }
 
 function clearDemoTimers() {
@@ -316,6 +374,7 @@ async function runSamplePlayback() {
   const box = document.getElementById("transcript-box");
   if (box && currentStep === "consult") {
     box.innerHTML = "";
+    transcriptSegments = [];
     const segs = sample.segments || [];
     segs.forEach((seg, idx) => {
       const t = setTimeout(() => {
@@ -447,10 +506,39 @@ document.getElementById("tab-history")?.addEventListener("click", () => setTab("
 document.querySelectorAll(".step-pill").forEach((pill) => {
   pill.addEventListener("click", () => setStep(pill.dataset.step));
 });
-document.getElementById("btn-to-consult")?.addEventListener("click", () => setStep("consult"));
-document.getElementById("btn-end-visit")?.addEventListener("click", () => {
+async function endVisitAndSave() {
   stopListening();
+  if (activeVisitId && activeSessionToken) {
+    try {
+      const res = await fetch(`/api/visits/${activeVisitId}/transcript`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${activeSessionToken}`,
+        },
+        body: JSON.stringify({ segments: transcriptSegments, ended: true }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        transcriptSegments = data.segments || transcriptSegments;
+      }
+    } catch {
+      // proceed to review even if offline
+    }
+  }
   setStep("review");
+}
+
+document.getElementById("btn-to-consult")?.addEventListener("click", () => setStep("consult"));
+document.getElementById("btn-end-visit")?.addEventListener("click", endVisitAndSave);
+document.getElementById("btn-consult-sample")?.addEventListener("click", async () => {
+  isListening = true;
+  await runSamplePlayback();
+});
+document.getElementById("btn-jump-latest")?.addEventListener("click", () => {
+  const box = document.getElementById("transcript-box");
+  if (box) box.scrollTop = box.scrollHeight;
+  document.getElementById("btn-jump-latest")?.classList.add("hidden");
 });
 document.getElementById("btn-approve-send")?.addEventListener("click", () => setStep("sent"));
 document.getElementById("btn-new-visit")?.addEventListener("click", () => {
@@ -561,10 +649,29 @@ async function handleVerifyOtp() {
 
     activeSessionToken = data.session_token;
     activePatient = data.patient;
+    transcriptSegments = [];
     const railName = document.getElementById("rail-name");
     const railPhone = document.getElementById("rail-phone");
     if (railName) railName.textContent = data.patient.name;
     if (railPhone) railPhone.textContent = `${data.patient.phone} • ${data.is_new ? "New patient" : "Verified"}`;
+
+    try {
+      const vRes = await fetch("/api/visits", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session_token}`,
+        },
+        body: JSON.stringify({ phone: data.patient.phone, report_language: lang }),
+      });
+      if (vRes.ok) {
+        const vData = await vRes.json();
+        activeVisitId = vData.visit_id;
+      }
+    } catch {
+      // keep UI flowing even if offline
+    }
+
     setStep("consult");
     await loadPatientBrief(data.patient.phone, data.session_token);
   } catch {

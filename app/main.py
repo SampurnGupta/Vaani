@@ -14,6 +14,7 @@ from app.routes.health import router as health_router
 from app.routes.otp import router as otp_router
 from app.routes.patients import router as patients_router
 from app.routes.stt import router as stt_router
+from app.routes.visits import router as visits_router
 from app.seed import run_seed
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -37,6 +38,7 @@ app.include_router(health_router)
 app.include_router(otp_router)
 app.include_router(patients_router)
 app.include_router(stt_router)
+app.include_router(visits_router)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
