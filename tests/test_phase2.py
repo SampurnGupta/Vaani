@@ -29,12 +29,18 @@ def test_ui_gallery_serves_all_components() -> None:
         assert marker in res.text
 
 
-def test_index_has_four_states_and_history() -> None:
+def test_homepage_and_console_routes() -> None:
     client = TestClient(app)
-    res = client.get("/")
-    assert res.status_code == 200
+
+    home = client.get("/")
+    assert home.status_code == 200
+    for marker in ("For Doctors", "For Patients", "Doctor Login / Sign up", "Start Consultation", "Demo mode"):
+        assert marker in home.text
+
+    console = client.get("/console")
+    assert console.status_code == 200
     for panel_id in ("panel-start", "panel-consult", "panel-review", "panel-sent", "history-view"):
-        assert panel_id in res.text
+        assert panel_id in console.text
 
 
 def test_self_hosted_fonts_and_icons_served() -> None:

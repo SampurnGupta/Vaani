@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaani — Voice-First Consultation Memory</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/home.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-name">Vaani</h1>
+        <span class="brand-tag">Consultation memory for clinics</span>
+      </div>
+      <div class="topbar-controls">
+        <span id="mode-badge" class="mode-badge" aria-live="polite">Demo mode</span>
+        <button id="btn-doctor-auth" class="btn" type="button">Doctor Login / Sign up</button>
+        <a id="btn-open-console-top" class="btn btn-primary" href="/console">Open Console</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h2 class="hero-title">Speak naturally. Every visit remembered.</h2>
+        <p class="hero-sub">
+          A voice-first consultation memory for Indian clinics with no EMR: the doctor talks, the patient leaves with a clear record, and the next visit starts with full context.
+        </p>
+        <div class="row">
+          <a id="btn-launch-console" class="btn btn-primary" href="/console">
+            <svg class="icon"><use href="/static/icons/sprite.svg#icon-mic"/></svg>
+            <span>Start Consultation</span>
+          </a>
+          <a class="btn" href="/ui">UI Gallery</a>
+        </div>
+      </section>
+
+      <section class="impact-grid" aria-label="Impact for doctors and patients">
+        <article class="card">
+          <h3 class="section-title">For Doctors — Zero typing, full recall</h3>
+          <ul class="pain-list">
+            <li class="pain-item">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span><strong>Hands stay on the patient:</strong> No EMR forms mid-visit; voice drives start, capture, and report assembly.</span>
+            </li>
+            <li class="pain-item">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span><strong>Instant revisit context:</strong> Pre-visit brief surfaces ongoing medicines, follow-up due, and exact past patient words.</span>
+            </li>
+            <li class="pain-item">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span><strong>Doctor-approved only:</strong> Every structured field links to its transcript line; nothing is sent without approval.</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3 class="section-title">For Patients — Clarity in their own language</h3>
+          <ul class="pain-list">
+            <li class="pain-item">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span><strong>No more forgotten doses:</strong> Clear Morning / Afternoon / Night schedule with before/after-food icons.</span>
+            </li>
+            <li class="pain-item">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span><strong>Listen, don't just read:</strong> One-tap Listen reads instructions aloud in the patient's language.</span>
+            </li>
+            <li class="pain-item">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span><strong>Never lose a paper slip:</strong> Sent to WhatsApp as a clean, printable record; OTP-protected history.</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Prototype: use fake data</span>
+      <span>Vaani records and structures what the doctor says; it never prescribes.</span>
+    </footer>
+  </div>
+
+  <!-- Dummy Doctor Login / Sign up modal -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="card modal-card stack-md">
+      <div class="row" style="justify-content: space-between;">
+        <h2 id="auth-title" class="section-title" style="margin:0;">Doctor Login / Sign up</h2>
+        <button id="btn-auth-close" class="btn btn-ghost" type="button" aria-label="Close">Close</button>
+      </div>
+      <p class="muted" style="margin:0;">Prototype: dummy doctor session for clinic staff only.</p>
+      <form id="auth-form" class="stack-sm">
+        <div>
+          <label class="field-label" for="auth-name">Doctor name</label>
+          <input id="auth-name" class="input" type="text" value="Dr. Demo" required>
+        </div>
+        <div>
+          <label class="field-label" for="auth-clinic">Clinic / Registration ID</label>
+          <input id="auth-clinic" class="input" type="text" value="Vaani Demo Clinic" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Continue as Dr. Demo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Voice-to-text flowing transition overlay -->
+  <div id="flow-transition" class="flow-transition" aria-hidden="true">
+    <div class="flow-stream">
+      <div class="flow-bars">
+        <span class="flow-bar"></span>
+        <span class="flow-bar"></span>
+        <span class="flow-bar"></span>
+        <span class="flow-bar"></span>
+        <span class="flow-bar"></span>
+      </div>
+      <div class="flow-words">Voice &rarr; structured consultation memory...</div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+/* Homepage hero, pain-point grid, dummy auth modal, and voice-to-text transition */
+.hero {
+  padding: var(--space-8) 0 var(--space-6) 0;
+  display: grid;
+  gap: var(--space-4);
+  max-width: 780px;
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  line-height: 1.12;
+  font-weight: 500;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.pain-list {
+  margin: var(--space-3) 0 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pain-item {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.pain-item svg {
+  color: var(--accent);
+  margin-top: 3px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 22, 26, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Wispr-Flow-inspired voice-to-text flowing transition */
+.flow-transition {
+  position: fixed;
+  inset: 0;
+  background: rgba(251, 250, 247, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t) var(--ease);
+}
+
+.flow-transition.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.flow-stream {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-l);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.flow-bars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+}
+
+.flow-bar {
+  width: 4px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: flow-wave 650ms var(--ease) infinite alternate;
+}
+
+.flow-bar:nth-child(2) { animation-delay: 90ms; }
+.flow-bar:nth-child(3) { animation-delay: 180ms; }
+.flow-bar:nth-child(4) { animation-delay: 270ms; }
+.flow-bar:nth-child(5) { animation-delay: 360ms; }
+
+.flow-words {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  animation: flow-reveal 750ms var(--ease) forwards;
+}
+
+@keyframes flow-wave {
+  from { height: 8px; opacity: 0.45; }
+  to { height: 34px; opacity: 1; }
+}
+
+@keyframes flow-reveal {
+  from { max-width: 0; opacity: 0; }
+  to { max-width: 420px; opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .hero-title {
+    font-size: 32px;
+  }
+
+  .impact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-stream {
+    flex-direction: column;
+    text-align: center;
+  }
+}

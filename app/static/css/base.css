@@ -169,8 +169,10 @@ body {
 }
 
 .card {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 230, 224, 0.9);
   border-radius: var(--radius-m);
   padding: var(--space-6);
   box-shadow: var(--shadow);

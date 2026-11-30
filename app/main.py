@@ -37,8 +37,14 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/", include_in_schema=False)
-def serve_index() -> FileResponse:
-    """Serve the main Vaani console shell."""
+def serve_home() -> FileResponse:
+    """Serve the universal Vaani homepage."""
+    return FileResponse(STATIC_DIR / "home.html")
+
+
+@app.get("/console", include_in_schema=False)
+def serve_console() -> FileResponse:
+    """Serve the 4-state Vaani doctor console."""
     return FileResponse(STATIC_DIR / "index.html")
 
 
