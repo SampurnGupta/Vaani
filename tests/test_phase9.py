@@ -61,3 +61,17 @@ def test_intent_endpoint_demo_mode(monkeypatch) -> None:
     body = res.json()
     assert body["intent"] == "lookup_history"
     assert body["phone"] == "+919876543210"
+
+
+def test_voice_intake_confirm_and_otp_intents() -> None:
+    intake = parse_intent_rules("Hi Vaani, the patient's name is Sam 9876543210", context="start")
+    assert intake.intent == "intake_patient"
+    assert intake.name == "Sam"
+    assert intake.phone == "+919876543210"
+
+    conf = parse_intent_rules("yes confirm", context="start")
+    assert conf.intent == "confirm"
+
+    otp = parse_intent_rules("four eight two nine one seven", context="otp")
+    assert otp.intent == "otp_code"
+    assert otp.otp_code == "482917"

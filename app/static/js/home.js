@@ -29,15 +29,23 @@ authForm?.addEventListener("submit", (e) => {
 
 function launchConsoleWithFlow(e) {
   e.preventDefault();
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(
+      "Hi Doctor, how are you? I'm ready to start with the consultation whenever you are."
+    );
+    utt.lang = "en-IN";
+    window.speechSynthesis.speak(utt);
+  }
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || !flowOverlay) {
-    window.location.href = "/console";
+    window.location.href = "/console?greeted=1";
     return;
   }
   flowOverlay.classList.add("is-active");
   setTimeout(() => {
-    window.location.href = "/console";
-  }, 650);
+    window.location.href = "/console?greeted=1";
+  }, 1150);
 }
 
 document.getElementById("btn-launch-console")?.addEventListener("click", launchConsoleWithFlow);

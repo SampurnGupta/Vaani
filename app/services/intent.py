@@ -15,8 +15,29 @@ INTENT_PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "intent.m
 class IntentResult:
     intent: str
     phone: str | None = None
+    name: str | None = None
+    otp_code: str | None = None
     language: str | None = None
     source: str = "rules"
+
+
+def _extract_patient_name(raw: str) -> str | None:
+    m = re.search(
+        r"(?:patient(?:'s)?\s+name\s+is|name\s+is|naam\s+hai|patient\s+is)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)",
+        raw,
+        re.IGNORECASE,
+    )
+    if not m:
+        return None
+    candidate = m.group(1).strip()
+    # Stop before number words if any leaked in
+    stop_words = {"phone", "number", "mobile", "nine", "eight", "seven", "six", "zero", "one", "two", "three", "four", "five"}
+    parts = []
+    for w in candidate.split():
+        if w.lower() in stop_words:
+            break
+        parts.append(w)
+    return " ".join(parts) if parts else None
 
 
 def parse_intent_rules(text: str, context: str = "start") -> IntentResult:
@@ -31,6 +52,25 @@ def parse_intent_rules(text: str, context: str = "start") -> IntentResult:
         if re.search(r"(end visit|stop visit|finish consultation|consultation khatam|visit khatam|consultation is over( now)?|खत्म)", low):
             return IntentResult(intent="end_consultation")
         return IntentResult(intent="unknown")
+
+    # OTP context: 6 spoken digits
+    digits = extract_spoken_digits(raw)
+    if context == "otp" and len(digits) == 6:
+        return IntentResult(intent="otp_code", otp_code=digits)
+
+    # Confirmation intent
+    if re.search(r"\b(confirm|yes|haan|proceed|send otp|ok send)\b", low):
+        return IntentResult(intent="confirm")
+
+    # Patient intake (name + optional phone)
+    extracted_name = _extract_patient_name(raw)
+    parsed_phone = normalize_indian_phone(digits) if digits else None
+    if extracted_name or (parsed_phone and parsed_phone.valid and "history" not in low):
+        return IntentResult(
+            intent="intake_patient",
+            name=extracted_name,
+            phone=parsed_phone.normalized if (parsed_phone and parsed_phone.valid) else None,
+        )
 
     # History lookup with optional phone
     if any(k in low for k in ("history", "purana record", "pichhla", "इतिहास", "पिछला")):

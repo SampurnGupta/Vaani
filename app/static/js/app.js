@@ -278,7 +278,16 @@ async function loadPatientBrief(phone, token) {
     if (statusBadge) {
       statusBadge.textContent = brief.visit_count
         ? `${brief.visit_count} prior visit(s)${brief.cached ? " • cached" : ""}`
-        : "New patient";
+        : "First visit";
+    }
+    if (window.vaaniSpeak && brief.patient) {
+      if (brief.visit_count > 0) {
+        window.vaaniSpeak(
+          `Verified. ${brief.patient.name} has ${brief.visit_count} prior visits. Last visit was on ${brief.last_visit}.`
+        );
+      } else {
+        window.vaaniSpeak(`Verified. This is ${brief.patient.name}'s first visit, no previous records.`);
+      }
     }
   } catch {
     if (briefBody) briefBody.innerHTML = '<p class="muted">Unable to load pre-visit brief.</p>';
@@ -1009,7 +1018,16 @@ async function loadPatientBrief(phone, token) {
     if (statusBadge) {
       statusBadge.textContent = brief.visit_count
         ? `${brief.visit_count} prior visit(s)${brief.cached ? " • cached" : ""}`
-        : "New patient";
+        : "First visit";
+    }
+    if (window.vaaniSpeak && brief.patient) {
+      if (brief.visit_count > 0) {
+        window.vaaniSpeak(
+          `Verified. ${brief.patient.name} has ${brief.visit_count} prior visits. Last visit was on ${brief.last_visit}.`
+        );
+      } else {
+        window.vaaniSpeak(`Verified. This is ${brief.patient.name}'s first visit, no previous records.`);
+      }
     }
   } catch {
     if (briefBody) briefBody.innerHTML = '<p class="muted">Unable to load pre-visit brief.</p>';
@@ -1018,3 +1036,50 @@ async function loadPatientBrief(phone, token) {
 
 validatePhoneInput();
 loadConfig();
+
+window.__vaaniConsole = {
+  handleVoiceIntake: (name, phone) => {
+    const nameInput = document.getElementById("patient-name-input");
+    const phoneInput = document.getElementById("phone-input");
+    if (name && nameInput) nameInput.value = name;
+    if (phone && phoneInput) {
+      const d = phone.replace(/\D/g, "").slice(-10);
+      phoneInput.value = formatFiveFive(d);
+      validatePhoneInput();
+    }
+    const spokenDigits = (phone || "").replace(/\D/g, "").slice(-10).split("").join(" ");
+    const who = name ? `${name}, ` : "";
+    if (window.vaaniSpeak && spokenDigits) {
+      window.vaaniSpeak(`I heard ${who}phone ${spokenDigits}. Say confirm to send OTP.`);
+    } else if (window.vaaniSpeak && name) {
+      window.vaaniSpeak(`I heard patient name ${name}. Please say the 10-digit phone number.`);
+    }
+  },
+  handleVoiceConfirm: async () => {
+    await handleLookupAndOtp();
+    if (window.vaaniSpeak && activeChallengeId) {
+      window.vaaniSpeak("OTP sent. Please read the 6-digit code.");
+    }
+  },
+  handleVoiceOtp: async (code) => {
+    const otpInput = document.getElementById("otp-code-input");
+    const consentBox = document.getElementById("patient-consent-checkbox");
+    if (otpInput) otpInput.value = code;
+    if (consentBox && !consentBox.checked && document.getElementById("patient-name-input")?.value?.trim()) {
+      consentBox.checked = true;
+    }
+    await handleVerifyOtp();
+  },
+};
+
+if (!window.location.search.includes("greeted=1")) {
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      window.vaaniSpeak?.(
+        "Hi Doctor, how are you? I'm ready to start with the consultation whenever you are."
+      );
+    },
+    { once: true }
+  );
+}

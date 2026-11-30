@@ -3,14 +3,14 @@ import { MicCapture } from "/static/js/mic.js";
 function createMascotDock() {
   const dock = document.createElement("div");
   dock.className = "vaani-dock";
-  dock.setAttribute("aria-label", "Universal voice assistant");
+  dock.setAttribute("aria-label", "Vaani voice assistant");
 
   dock.innerHTML = `
     <div id="vaani-mascot-pill" class="vaani-mascot-pill is-hidden" aria-live="polite">
-      Press Ctrl+M or click Vaani to speak a command
+      Say "Vaani" or press Ctrl+M
     </div>
     <div class="vaani-mascot-stage">
-      <button id="vaani-mascot-btn" class="vaani-mascot-btn" data-state="idle" type="button" title="Universal Voice Mic (Ctrl+M)" aria-label="Universal Voice Mic (Ctrl+M)">
+      <button id="vaani-mascot-btn" class="vaani-mascot-btn" data-state="idle" type="button" title="Vaani Voice Assistant (Say 'Vaani' or Ctrl+M)" aria-label="Vaani Voice Assistant">
         <span class="vaani-mascot-ring" aria-hidden="true"></span>
         <svg class="vaani-mascot-svg" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
@@ -25,7 +25,7 @@ function createMascotDock() {
           <ellipse class="mascot-eye" cx="40" cy="27" rx="3" ry="3.8" fill="#FFFFFF"/>
           <path d="M24 38 Q32 43 40 38" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
-        <span class="vaani-shortcut-tag">Ctrl+M</span>
+        <span class="vaani-shortcut-tag">Vaani</span>
       </button>
     </div>
   `;
@@ -47,15 +47,37 @@ function showPill(text, persist = false) {
   mascotPill.classList.remove("is-hidden");
   clearTimeout(hideTimer);
   if (!persist) {
-    hideTimer = setTimeout(() => mascotPill.classList.add("is-hidden"), 3500);
+    hideTimer = setTimeout(() => mascotPill.classList.add("is-hidden"), 4000);
   }
+}
+
+export function vaaniSpeak(text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = "en-IN";
+  window.speechSynthesis.speak(utt);
+}
+
+window.vaaniSpeak = vaaniSpeak;
+
+function getVoiceContext() {
+  if (!window.location.pathname.startsWith("/console")) return "home";
+  const otpPanel = document.getElementById("otp-panel");
+  const startPanel = document.getElementById("panel-start");
+  if (startPanel && !startPanel.classList.contains("hidden") && otpPanel && !otpPanel.classList.contains("hidden")) {
+    return "otp";
+  }
+  const consultPanel = document.getElementById("panel-consult");
+  if (consultPanel && !consultPanel.classList.contains("hidden")) return "consult";
+  return "start";
 }
 
 async function handleVoiceUtterance(text) {
   if (!text) return;
   showPill(`Heard: "${text}"`);
+  const context = getVoiceContext();
 
-  const context = window.location.pathname.startsWith("/console") ? "start" : "home";
   try {
     const res = await fetch("/api/intent", {
       method: "POST",
@@ -63,6 +85,7 @@ async function handleVoiceUtterance(text) {
       body: JSON.stringify({ text, context }),
     });
     const intentData = res.ok ? await res.json() : { intent: "unknown" };
+    const hooks = window.__vaaniConsole || {};
 
     if (intentData.intent === "go_home") {
       window.location.href = "/";
@@ -76,6 +99,18 @@ async function handleVoiceUtterance(text) {
       document.getElementById("btn-to-consult")?.click();
       return;
     }
+    if (intentData.intent === "intake_patient" && hooks.handleVoiceIntake) {
+      hooks.handleVoiceIntake(intentData.name, intentData.phone);
+      return;
+    }
+    if (intentData.intent === "confirm" && hooks.handleVoiceConfirm) {
+      await hooks.handleVoiceConfirm();
+      return;
+    }
+    if (intentData.intent === "otp_code" && intentData.otp_code && hooks.handleVoiceOtp) {
+      await hooks.handleVoiceOtp(intentData.otp_code);
+      return;
+    }
     if (intentData.intent === "new_visit") {
       if (!window.location.pathname.startsWith("/console")) {
         window.location.href = "/console";
@@ -85,10 +120,8 @@ async function handleVoiceUtterance(text) {
       return;
     }
     if (intentData.intent === "lookup_history") {
-      if (intentData.phone && document.getElementById("phone-input")) {
-        document.getElementById("phone-input").value = intentData.phone.replace("+91", "");
-        document.getElementById("phone-input").dispatchEvent(new Event("input"));
-        document.getElementById("btn-lookup")?.click();
+      if (intentData.phone && hooks.handleVoiceIntake) {
+        hooks.handleVoiceIntake(null, intentData.phone);
       } else {
         document.getElementById("tab-history")?.click();
       }
@@ -106,24 +139,6 @@ async function handleVoiceUtterance(text) {
       document.querySelector('.cmd-chip[data-cmd="read_aloud"]')?.click();
       document.getElementById("btn-listen")?.click();
       return;
-    }
-
-    // Otherwise check if user spoke a phone number
-    const phoneInput = document.getElementById("phone-input");
-    if (phoneInput) {
-      const pRes = await fetch("/api/phone/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      if (pRes.ok) {
-        const pData = await pRes.json();
-        if (pData.raw_digits && pData.raw_digits.length >= 4) {
-          const d = pData.raw_digits.slice(-10);
-          phoneInput.value = d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d;
-          phoneInput.dispatchEvent(new Event("input"));
-        }
-      }
     }
   } catch {
     showPill("Voice command could not be processed.");
@@ -161,21 +176,22 @@ const universalMic = new MicCapture({
   },
 });
 
-async function toggleUniversalMic() {
-  if (listening) {
+async function toggleUniversalMic(forceStart = false) {
+  if (listening && !forceStart) {
     listening = false;
     universalMic.stop();
     if (mascotBtn) {
       mascotBtn.dataset.state = "idle";
       mascotBtn.style.transform = "";
     }
-    showPill("Voice mic paused.");
+    showPill("Vaani paused. Say 'Vaani' or press Ctrl+M.");
     return;
   }
+  if (listening) return;
 
   listening = true;
   if (mascotBtn) mascotBtn.dataset.state = "listening";
-  showPill("Listening for any command (Ctrl+M to stop)...", true);
+  showPill("Vaani is listening...", true);
   const ok = await universalMic.start();
   if (!ok) {
     listening = false;
@@ -183,9 +199,59 @@ async function toggleUniversalMic() {
   }
 }
 
-mascotBtn?.addEventListener("click", toggleUniversalMic);
+// Always-on zero-cost browser wake-word listener ("Vaani" / "Hi Vaani")
+function startWakeWordListener() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return;
+
+  const rec = new SpeechRec();
+  rec.continuous = true;
+  rec.interimResults = false;
+  rec.lang = "en-IN";
+
+  rec.onresult = async (event) => {
+    const last = event.results[event.results.length - 1];
+    if (!last || !last[0]) return;
+    const transcript = String(last[0].transcript || "").trim();
+    if (!transcript) return;
+
+    if (/\b(vaani|vani|hi vaani|hey vaani)\b/i.test(transcript)) {
+      const remainder = transcript.replace(/^.*?\b(hi\s+)?(vaani|vani)\b[,:\s]*/i, "").trim();
+      if (remainder) {
+        await handleVoiceUtterance(remainder);
+      } else {
+        vaaniSpeak("Yes Doctor, I am listening.");
+        await toggleUniversalMic(true);
+      }
+    } else if (listening) {
+      await handleVoiceUtterance(transcript);
+    }
+  };
+
+  rec.onend = () => {
+    // Restart wake listener to keep Vaani always ready
+    setTimeout(() => {
+      try {
+        rec.start();
+      } catch {
+        // ignore if already started or mic blocked
+      }
+    }, 600);
+  };
+
+  try {
+    rec.start();
+  } catch {
+    // Browser may require a click first before starting SpeechRecognition
+  }
+}
+
+mascotBtn?.addEventListener("click", () => {
+  toggleUniversalMic();
+  startWakeWordListener();
+});
 mascotBtn?.addEventListener("mouseenter", () => {
-  if (!listening) showPill("Universal Voice Mic (Ctrl+M)");
+  if (!listening) showPill("Say 'Vaani' or press Ctrl+M");
 });
 
 document.addEventListener("keydown", (e) => {
@@ -194,3 +260,6 @@ document.addEventListener("keydown", (e) => {
     toggleUniversalMic();
   }
 });
+
+// Start wake-word listener on first user interaction if not already started
+window.addEventListener("pointerdown", () => startWakeWordListener(), { once: true });
