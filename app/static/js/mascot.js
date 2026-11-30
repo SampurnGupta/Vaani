@@ -295,7 +295,7 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("DOMContentLoaded", () => {
   greetOnLoad();
   startWakeWordListener();
-  if (sessionStorage.getItem("vaani_active") === "1") {
+  if (sessionStorage.getItem("vaani_active") !== "0") {
     toggleUniversalMic(true);
   }
 });
@@ -305,6 +305,9 @@ window.addEventListener(
   () => {
     greetOnLoad();
     startWakeWordListener();
+    if (!listening && sessionStorage.getItem("vaani_active") !== "0") {
+      toggleUniversalMic(true);
+    }
   },
   { once: true }
 );

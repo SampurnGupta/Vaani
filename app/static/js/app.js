@@ -109,7 +109,10 @@ async function fillPhoneFromSpoken(text) {
     activeChallengeId = otpData.challenge_id;
     if (simCode && otpData.demo_code) {
       simCode.textContent = otpData.demo_code;
-      window.alert(`Vaani Demo OTP for ${lookupData.normalized_phone}: ${otpData.demo_code}`);
+      // Let the DOM paint the new code on the simulated phone before the blocking alert
+      setTimeout(() => {
+        window.alert(`Vaani Demo OTP for ${lookupData.normalized_phone}: ${otpData.demo_code}`);
+      }, 60);
     }
     if (lookupStatus) {
       lookupStatus.textContent = lookupData.exists
@@ -783,6 +786,11 @@ document.getElementById("btn-new-visit")?.addEventListener("click", () => {
 });
 document.getElementById("btn-lookup")?.addEventListener("click", handleLookupAndOtp);
 document.getElementById("btn-verify-otp")?.addEventListener("click", handleVerifyOtp);
+document.getElementById("btn-resend-otp")?.addEventListener("click", async () => {
+  const otpInput = document.getElementById("otp-code-input");
+  if (otpInput) otpInput.value = "";
+  await handleLookupAndOtp();
+});
 document.getElementById("phone-input")?.addEventListener("input", validatePhoneInput);
 document.getElementById("orb-start")?.addEventListener("click", toggleListening);
 document.getElementById("orb-consult")?.addEventListener("click", toggleListening);
@@ -857,7 +865,10 @@ async function handleLookupAndOtp() {
     activeChallengeId = otpData.challenge_id;
     if (simCode && otpData.demo_code) {
       simCode.textContent = otpData.demo_code;
-      window.alert(`Vaani Demo OTP for ${lookupData.normalized_phone}: ${otpData.demo_code}`);
+      // Let the DOM paint the new code on the simulated phone before the blocking alert
+      setTimeout(() => {
+        window.alert(`Vaani Demo OTP for ${lookupData.normalized_phone}: ${otpData.demo_code}`);
+      }, 60);
     }
     if (lookupStatus) {
       lookupStatus.textContent = lookupData.exists
