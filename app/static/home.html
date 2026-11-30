@@ -9,8 +9,13 @@
   <link rel="stylesheet" href="/static/css/home.css">
   <link rel="stylesheet" href="/static/css/mascot.css">
 </head>
-<body>
-  <div class="shell">
+<body class="home-page">
+  <div class="home-bg" aria-hidden="true">
+    <div class="home-orb home-orb-a"></div>
+    <div class="home-orb home-orb-b"></div>
+    <div class="home-orb home-orb-c"></div>
+  </div>
+  <div class="shell home-shell">
     <header class="topbar">
       <div class="brand">
         <h1 class="brand-name">Vaani</h1>
@@ -23,7 +28,7 @@
       </div>
     </header>
 
-    <main>
+    <main class="home-main">
       <section class="hero">
         <h2 class="hero-title">Speak naturally. Every visit remembered.</h2>
         <p class="hero-sub">
@@ -35,6 +40,21 @@
             <span>Start Consultation</span>
           </a>
           <a class="btn" href="/ui">Interactive Demo</a>
+        </div>
+      </section>
+
+      <section class="flow-strip" aria-label="How Vaani works">
+        <div class="flow-step-card">
+          <span class="flow-step-num">1. Voice Intake &amp; OTP</span>
+          <div class="muted">Say the patient's name and phone; verify with OTP to unlock their history safely.</div>
+        </div>
+        <div class="flow-step-card">
+          <span class="flow-step-num">2. Live Consultation</span>
+          <div class="muted">Speak naturally in English or Hindi; Vaani structures symptoms, medicines, and timing.</div>
+        </div>
+        <div class="flow-step-card">
+          <span class="flow-step-num">3. Approve &amp; Share</span>
+          <div class="muted">Doctor reviews source-linked fields, approves, and shares a listenable WhatsApp report.</div>
         </div>
       </section>
 
