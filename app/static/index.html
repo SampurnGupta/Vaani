@@ -175,30 +175,32 @@
         <div id="panel-sent" class="stack-md hidden">
           <div>
             <h2 class="stage-title">Report approved &amp; ready</h2>
-            <p class="muted" style="margin:0;">Generated from the recorded visit, approved by Dr. Demo.</p>
+            <p id="sent-provenance" class="muted" style="margin:0;">Generated from the recorded visit, approved by Dr. Demo.</p>
           </div>
 
-          <div class="schedule-strip">
-            <div class="schedule-col">
-              <h4>Morning</h4>
-              <div class="schedule-chip"><span>Paracetamol 500 mg</span><span class="muted">After food</span></div>
-            </div>
-            <div class="schedule-col">
-              <h4>Afternoon</h4>
-              <span class="muted">No medicines</span>
-            </div>
-            <div class="schedule-col">
-              <h4>Night</h4>
-              <div class="schedule-chip"><span>Paracetamol 500 mg</span><span class="muted">After food</span></div>
-            </div>
+          <div id="sent-schedule-strip" class="schedule-strip">
+            <div class="schedule-col"><h4>Morning</h4><span class="muted">—</span></div>
+            <div class="schedule-col"><h4>Afternoon</h4><span class="muted">—</span></div>
+            <div class="schedule-col"><h4>Night</h4><span class="muted">—</span></div>
+          </div>
+
+          <div class="patient-phone" style="max-width:100%;">
+            <div class="patient-phone-bar"></div>
+            <div id="sent-wa-bubble" class="wa-bubble">WhatsApp preview will appear after approval.</div>
+            <span class="wa-sent">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              <span id="sent-delivery-status">Preview ready</span>
+            </span>
           </div>
 
           <div class="row">
-            <button class="listen-pill" type="button">
-              <svg class="icon"><use href="/static/icons/sprite.svg#icon-speaker"/></svg>
-              <span>Listen (English)</span>
+            <a id="btn-open-report" class="btn btn-primary" href="#" target="_blank" rel="noopener">Open patient report</a>
+            <a id="btn-wa-me" class="btn" href="#" target="_blank" rel="noopener">Send via WhatsApp (wa.me)</a>
+            <button id="btn-copy-link" class="btn" type="button">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-copy"/></svg>
+              <span>Copy link</span>
             </button>
-            <button class="btn" type="button">
+            <button id="btn-sent-print" class="btn" type="button">
               <svg class="icon"><use href="/static/icons/sprite.svg#icon-print"/></svg>
               <span>Save as PDF</span>
             </button>

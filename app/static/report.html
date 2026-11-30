@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaani — Visit Summary</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <div class="shell" style="max-width: 760px;">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-name">Vaani</h1>
+        <span id="report-clinic" class="brand-tag">Visit summary</span>
+      </div>
+      <div class="topbar-controls no-print">
+        <select id="report-lang" class="select" style="width:auto;min-height:38px;padding:4px 10px;font-size:14px;" aria-label="Report language">
+          <option value="en-IN">English</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+        </select>
+        <button id="btn-print" class="btn" type="button">
+          <svg class="icon"><use href="/static/icons/sprite.svg#icon-print"/></svg>
+          <span>Save as PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="card stack-md" style="margin-top: var(--space-6);">
+      <div>
+        <h2 id="report-patient" class="stage-title">Loading visit summary...</h2>
+        <p id="report-provenance" class="muted" style="margin:0;"></p>
+      </div>
+
+      <div class="row no-print">
+        <button id="btn-listen" class="listen-pill" type="button">
+          <svg class="icon"><use href="/static/icons/sprite.svg#icon-speaker"/></svg>
+          <span id="listen-label">Listen</span>
+        </button>
+        <span id="listen-status" class="muted" aria-live="polite"></span>
+      </div>
+
+      <section class="stack-sm">
+        <h3 class="section-title">Medicine schedule</h3>
+        <div id="schedule-strip" class="schedule-strip">
+          <div class="skeleton w-80"></div>
+        </div>
+      </section>
+
+      <section class="stack-sm">
+        <h3 class="section-title">Precautions</h3>
+        <ul id="precautions-list" style="margin:0;padding-left:20px;"></ul>
+      </section>
+
+      <section class="stack-sm">
+        <h3 class="section-title">Next visit</h3>
+        <p id="next-visit-line" style="margin:0;font-weight:500;"></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Prototype: use fake data</span>
+      <span>Vaani records and structures what the doctor says; it never prescribes.</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/static/js/report.js"></script>
+</body>
+</html>

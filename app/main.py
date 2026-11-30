@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.routes.health import router as health_router
 from app.routes.otp import router as otp_router
 from app.routes.patients import router as patients_router
+from app.routes.report import router as report_router
 from app.routes.stt import router as stt_router
 from app.routes.visits import router as visits_router
 from app.seed import run_seed
@@ -39,6 +40,7 @@ app.include_router(otp_router)
 app.include_router(patients_router)
 app.include_router(stt_router)
 app.include_router(visits_router)
+app.include_router(report_router)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

@@ -665,10 +665,65 @@ async function approveAndSend() {
       if (errEl) errEl.textContent = appData.detail || "Resolve flagged items first.";
       return;
     }
+
+    const sendRes = await fetch(`/api/visits/${activeVisitId}/send`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${activeSessionToken}`,
+      },
+      body: JSON.stringify({ channel: "whatsapp" }),
+    });
+    const sendData = sendRes.ok ? await sendRes.json() : {};
+    renderSentPanel(activeDraft, appData, sendData);
     setStep("sent");
   } catch {
     if (errEl) errEl.textContent = "Network error approving visit.";
   }
+}
+
+function renderSentPanel(draft, appData, sendData) {
+  const strip = document.getElementById("sent-schedule-strip");
+  if (strip && draft) {
+    const cols = { morning: [], afternoon: [], night: [] };
+    for (const m of draft.medicines || []) {
+      const s = m.schedule || {};
+      const chip = `<div class="schedule-chip"><span>${escapeHtml(m.name)} ${escapeHtml(m.strength || "")}</span><span class="muted">${escapeHtml(m.food ? m.food + " food" : "")}</span></div>`;
+      if (s.morning) cols.morning.push(chip);
+      if (s.afternoon) cols.afternoon.push(chip);
+      if (s.night) cols.night.push(chip);
+    }
+    strip.innerHTML = [
+      ["Morning", cols.morning],
+      ["Afternoon", cols.afternoon],
+      ["Night", cols.night],
+    ]
+      .map(
+        ([label, items]) =>
+          `<div class="schedule-col"><h4>${label}</h4>${items.length ? items.join("") : '<span class="muted">No medicines</span>'}</div>`
+      )
+      .join("");
+  }
+
+  const reportUrl = sendData.report_url || appData.report_url || "#";
+  const openBtn = document.getElementById("btn-open-report");
+  const waBtn = document.getElementById("btn-wa-me");
+  const bubble = document.getElementById("sent-wa-bubble");
+  const status = document.getElementById("sent-delivery-status");
+  if (openBtn) openBtn.href = reportUrl;
+  if (waBtn) waBtn.href = sendData.wa_me_url || "#";
+  if (bubble) bubble.textContent = sendData.message || `Your visit summary is ready: ${reportUrl}`;
+  if (status) status.textContent = sendData.delivery?.status || "Preview ready";
+
+  document.getElementById("btn-copy-link")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(reportUrl);
+      if (status) status.textContent = "Link copied!";
+    } catch {
+      // ignore clipboard error
+    }
+  });
+  document.getElementById("btn-sent-print")?.addEventListener("click", () => window.print());
 }
 
 document.getElementById("btn-to-consult")?.addEventListener("click", () => setStep("consult"));

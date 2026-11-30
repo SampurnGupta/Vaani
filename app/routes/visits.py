@@ -13,8 +13,11 @@ from pydantic import BaseModel
 from app.config import load_settings
 from app.db import db_session, get_patient_by_phone
 from app.providers.llm.live import LiveLLMProvider
+from app.providers.messaging.demo import DemoMessagingProvider
+from app.providers.messaging.live import LiveMessagingProvider
 from app.services.diff import diff_medicines
 from app.services.extraction import VisitExtraction, extract_visit_data
+from app.services.report import build_wa_me_url, build_whatsapp_message
 from app.services.session import extract_bearer_token, require_patient_session, utc_now
 
 router = APIRouter(prefix="/api/visits", tags=["visits"])
@@ -233,7 +236,7 @@ class SendReportRequest(BaseModel):
 
 
 @router.post("/{visit_id}/send")
-def send_visit_report(
+async def send_visit_report(
     visit_id: int,
     payload: SendReportRequest,
     token: str | None = Depends(extract_bearer_token),
@@ -242,11 +245,29 @@ def send_visit_report(
     visit = _get_visit_and_verify_session(visit_id, token)
     if not visit.get("approved_at"):
         raise HTTPException(status_code=409, detail="Visit must be approved by the doctor before sending")
+
+    with db_session() as conn:
+        patient = get_patient_by_phone(conn, str(visit["phone"]))
+    patient_name = str(patient["name"]) if patient else "Patient"
     settings = load_settings()
     report_url = f"{settings.app_base_url}/r/{visit['report_token']}"
+    message = build_whatsapp_message(patient_name, "Dr. Demo", report_url)
+    wa_me_url = build_wa_me_url(str(visit["phone"]), message)
+
+    if settings.modes.messaging == "live":
+        result = await LiveMessagingProvider(
+            settings.twilio_account_sid,
+            settings.twilio_auth_token,
+            settings.twilio_whatsapp_from,
+        ).send_whatsapp(str(visit["phone"]), message)
+    else:
+        result = await DemoMessagingProvider().send_whatsapp(str(visit["phone"]), message)
+
     return {
         "visit_id": visit_id,
         "channel": payload.channel,
         "report_url": report_url,
-        "status": "ready",
+        "wa_me_url": wa_me_url,
+        "message": message,
+        "delivery": result,
     }

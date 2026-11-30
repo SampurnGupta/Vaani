@@ -360,3 +360,27 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .topbar-controls,
+  .no-print,
+  .footer {
+    display: none !important;
+  }
+
+  .card {
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    border: 1px solid #CCCCCC !important;
+  }
+
+  .stage-title,
+  .section-title {
+    color: var(--accent-ink) !important;
+  }
+}
