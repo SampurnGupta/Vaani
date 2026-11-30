@@ -24,9 +24,9 @@ class LiveLLMProvider:
 
     mode: str = "live"
 
-    def __init__(self, api_key: str, model: str = "llama-3.3-70b-versatile") -> None:
+    def __init__(self, api_key: str, model: str = "openai/gpt-oss-20b") -> None:
         self._api_key = api_key
-        self._model = model or "llama-3.3-70b-versatile"
+        self._model = model or "openai/gpt-oss-20b"
 
     async def _chat(
         self, system_prompt: str, user_prompt: str, json_mode: bool = False
@@ -51,6 +51,9 @@ class LiveLLMProvider:
         }
         async with httpx.AsyncClient(timeout=20.0) as client:
             resp = await client.post(GROQ_CHAT_URL, headers=headers, json=payload)
+            if resp.status_code == 404 and self._model != "openai/gpt-oss-20b":
+                payload["model"] = "openai/gpt-oss-20b"
+                resp = await client.post(GROQ_CHAT_URL, headers=headers, json=payload)
 
         if resp.status_code >= 400:
             raise LLMProviderError(resp.status_code, f"LLM provider error ({resp.status_code})")

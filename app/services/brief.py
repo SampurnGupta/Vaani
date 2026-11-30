@@ -123,13 +123,14 @@ async def get_or_build_brief(
 ) -> dict[str, Any]:
     """Return cached or freshly built pre-visit brief for a single patient."""
     patient_id = int(patient["id"])
-    visit_count = len(visits)
+    prior_visits = [v for v in visits if v.get("approved_at")]
+    visit_count = len(prior_visits)
 
     if visit_count == 0:
         return {
             "patient": patient,
             "visit_count": 0,
-            "summary": "New patient, profile created.",
+            "summary": "First visit — no previous records.",
             "ongoing_medicines": [],
             "follow_up_due": None,
             "last_visit": None,
@@ -146,12 +147,12 @@ async def get_or_build_brief(
         summary_text = str(cached_row["summary_text"])
         is_cached = True
     else:
-        summary_text = build_deterministic_story(str(patient["name"]), visits)
+        summary_text = build_deterministic_story(str(patient["name"]), prior_visits)
         settings = load_settings()
         if settings.modes.llm == "live":
             try:
                 system_prompt = PROMPT_PATH.read_text(encoding="utf-8")
-                timeline_payload = json.dumps(build_timeline(visits), ensure_ascii=False)
+                timeline_payload = json.dumps(build_timeline(prior_visits), ensure_ascii=False)
                 llm = LiveLLMProvider(
                     api_key=settings.llm_api_key, model=settings.llm_model
                 )
@@ -183,9 +184,9 @@ async def get_or_build_brief(
         "patient": patient,
         "visit_count": visit_count,
         "summary": summary_text,
-        "ongoing_medicines": extract_ongoing_medicines(visits),
-        "follow_up_due": extract_follow_up_due(visits),
-        "last_visit": _visit_date(visits[0]),
-        "timeline": build_timeline(visits),
+        "ongoing_medicines": extract_ongoing_medicines(prior_visits),
+        "follow_up_due": extract_follow_up_due(prior_visits),
+        "last_visit": _visit_date(prior_visits[0]),
+        "timeline": build_timeline(prior_visits),
         "cached": is_cached,
     }

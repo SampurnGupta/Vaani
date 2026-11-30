@@ -88,7 +88,7 @@ def load_settings() -> Settings:
     llm_api_key = os.getenv("LLM_API_KEY", "").strip() or groq_key
     if llm_api_key and not llm_provider and groq_key:
         llm_provider = "groq"
-    llm_model = os.getenv("LLM_MODEL", "").strip() or "llama-3.3-70b-versatile"
+    llm_model = os.getenv("LLM_MODEL", "").strip() or "openai/gpt-oss-20b"
     twilio_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
     twilio_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
     twilio_from = os.getenv("TWILIO_WHATSAPP_FROM", "").strip()

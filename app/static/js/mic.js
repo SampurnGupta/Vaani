@@ -1,5 +1,7 @@
 /**
- * Browser microphone capture using MediaRecorder + AnalyserNode level metering.
+ * Browser microphone capture using rolling MediaRecorder segments + AnalyserNode.
+ * Each 3.5s segment stops & restarts the recorder so every blob is a complete,
+ * self-contained WebM file with header (required by Sarvam REST STT).
  * Audio chunks are kept strictly in memory and sent to POST /api/stt/chunk.
  */
 export class MicCapture {
@@ -12,6 +14,7 @@ export class MicCapture {
     this.audioCtx = null;
     this.analyser = null;
     this.rafId = null;
+    this.sliceTimer = null;
     this.active = false;
   }
 
@@ -24,31 +27,59 @@ export class MicCapture {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      this.onError?.("Microphone permission blocked. You can type the number or use sample consultation.");
+      this.onError?.("Microphone permission blocked. You can type or use sample consultation.");
       return false;
     }
 
     this.active = true;
     this._startMeter();
-
-    if (typeof MediaRecorder !== "undefined") {
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
-      this.recorder = mimeType
-        ? new MediaRecorder(this.stream, { mimeType })
-        : new MediaRecorder(this.stream);
-
-      this.recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0 && this.active) {
-          this.onChunk?.(ev.data);
-        }
-      };
-      this.recorder.start(3000);
-    }
+    this._startRecorderSegment();
     return true;
+  }
+
+  _startRecorderSegment() {
+    if (!this.active || !this.stream || typeof MediaRecorder === "undefined") return;
+
+    const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
+    const rec = mimeType
+      ? new MediaRecorder(this.stream, { mimeType })
+      : new MediaRecorder(this.stream);
+    this.recorder = rec;
+
+    const parts = [];
+    rec.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) parts.push(ev.data);
+    };
+    rec.onstop = () => {
+      if (parts.length > 0) {
+        const blob = new Blob(parts, { type: mimeType || "audio/webm" });
+        if (blob.size > 400) {
+          this.onChunk?.(blob);
+        }
+      }
+      if (this.active) {
+        this._startRecorderSegment();
+      }
+    };
+
+    rec.start();
+    this.sliceTimer = setTimeout(() => {
+      if (this.active && rec.state === "recording") {
+        try {
+          rec.stop();
+        } catch {
+          // ignore
+        }
+      }
+    }, 3500);
   }
 
   stop() {
     this.active = false;
+    if (this.sliceTimer) {
+      clearTimeout(this.sliceTimer);
+      this.sliceTimer = null;
+    }
     if (this.rafId) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;

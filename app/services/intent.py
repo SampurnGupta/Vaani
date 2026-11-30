@@ -28,7 +28,7 @@ def parse_intent_rules(text: str, context: str = "start") -> IntentResult:
 
     # During consultation, only end_consultation is recognised
     if context == "consult":
-        if re.search(r"(end visit|stop visit|finish consultation|consultation khatam|visit khatam|खत्म)", low):
+        if re.search(r"(end visit|stop visit|finish consultation|consultation khatam|visit khatam|consultation is over( now)?|खत्म)", low):
             return IntentResult(intent="end_consultation")
         return IntentResult(intent="unknown")
 

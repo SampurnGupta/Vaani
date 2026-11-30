@@ -21,6 +21,7 @@ function setStep(stepName) {
   document.querySelectorAll(".step-pill").forEach((pill) => {
     pill.classList.toggle("is-active", pill.dataset.step === stepName);
   });
+  document.getElementById("sim-phone-card")?.classList.toggle("hidden", stepName !== "start");
 }
 
 function setTab(tabName) {
@@ -218,7 +219,7 @@ function formatStoryWithDateChips(summary) {
 
 function renderBriefMarkup(brief) {
   if (!brief || brief.visit_count === 0) {
-    return `<p class="muted" style="margin:0;">New patient, profile created.</p>`;
+    return `<p class="muted" style="margin:0;">First visit — no previous records.</p>`;
   }
 
   const medsText = (brief.ongoing_medicines || []).length
@@ -363,7 +364,7 @@ function appendTranscriptLine(seg) {
     document.getElementById("btn-jump-latest")?.classList.remove("hidden");
   }
 
-  if (/(end visit|consultation khatam)[.!?]?$/i.test(normalized.text.trim())) {
+  if (/(end visit|consultation khatam|consultation is over( now)?)[.!?]?$/i.test(normalized.text.trim())) {
     const chip = document.querySelector('.cmd-chip[data-cmd="end_visit"]');
     chip?.classList.add("is-recognised");
     setTimeout(() => chip?.classList.remove("is-recognised"), 1200);
@@ -949,7 +950,7 @@ function formatStoryWithDateChips(summary) {
 
 function renderBriefMarkup(brief) {
   if (!brief || brief.visit_count === 0) {
-    return `<p class="muted" style="margin:0;">New patient, profile created.</p>`;
+    return `<p class="muted" style="margin:0;">First visit — no previous records.</p>`;
   }
 
   const medsText = (brief.ongoing_medicines || []).length

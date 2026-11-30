@@ -73,10 +73,11 @@
             <span id="phone-reason" class="phone-reason"></span>
           </div>
 
-          <div id="stt-banner" class="notice-item hidden" role="alert" style="background:var(--flag-soft);border-color:rgba(183,121,31,0.35);color:var(--ink);">
+          <p id="stt-banner" class="muted hidden" role="alert" style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="color:var(--flag);font-weight:700;">!</span>
             <span id="stt-banner-msg"></span>
-            <button id="btn-use-sample" class="btn" type="button" style="margin-left:8px;min-height:34px;padding:0 12px;font-size:13px;">Use sample consultation</button>
-          </div>
+            <button id="btn-use-sample" class="btn-ghost" type="button" style="border:0;padding:2px 6px;font-size:13px;text-decoration:underline;cursor:pointer;">Use sample</button>
+          </p>
 
           <div class="row">
             <button id="btn-lookup" class="btn btn-primary" type="button">Look up &amp; send OTP</button>
@@ -210,18 +211,18 @@
         </div>
       </section>
 
-      <!-- RIGHT RAIL: PATIENT + SIMULATED PHONE -->
+      <!-- RIGHT RAIL: PATIENT DETAILS + SIMULATED PHONE (START ONLY) -->
       <aside class="stack-md">
         <div class="card stack-sm">
-          <h2 class="section-title">Patient rail</h2>
-          <div><strong id="rail-name">Aarav Sharma (Synthetic)</strong></div>
-          <div class="muted tabular" id="rail-phone">+91 98765 43210 • 3 prior visits</div>
+          <h2 class="section-title">Patient details</h2>
+          <div><strong id="rail-name">No patient selected</strong></div>
+          <div class="muted tabular" id="rail-phone">Verify OTP to load patient details</div>
           <ul id="notice-list" class="notice-list">
             <li class="notice-item">Loading configuration...</li>
           </ul>
         </div>
 
-        <div class="patient-phone" aria-label="Simulated patient phone">
+        <div id="sim-phone-card" class="patient-phone" aria-label="Simulated patient phone">
           <div class="patient-phone-bar"></div>
           <div class="patient-sms">
             <span>Your Vaani code is</span>

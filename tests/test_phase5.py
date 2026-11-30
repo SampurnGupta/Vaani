@@ -79,3 +79,29 @@ def test_seeded_patient_a_brief_cached_isolated_and_verbatim(tmp_path: Path, mon
     assert res2.status_code == 200
     assert res2.json()["cached"] is True
     assert elapsed < 2.0
+
+
+def test_new_patient_with_current_unapproved_visit_shows_first_visit(tmp_path: Path, monkeypatch) -> None:
+    db_file = str(tmp_path / "phase5_new_brief.db")
+    monkeypatch.setenv("DATABASE_PATH", db_file)
+    monkeypatch.setenv("DEMO_MODE", "1")
+    run_seed(db_path=db_file)
+    client = TestClient(app)
+
+    req = client.post("/api/otp/request", json={"phone": "9988776611"}).json()
+    ver = client.post(
+        "/api/otp/verify",
+        json={
+            "challenge_id": req["challenge_id"],
+            "code": req["demo_code"],
+            "name": "New Patient",
+            "consent": True,
+        },
+    ).json()
+    headers = {"Authorization": f"Bearer {ver['session_token']}"}
+    # Even after creating today's unapproved visit, brief must say first visit
+    client.post("/api/visits", json={"phone": "9988776611"}, headers=headers)
+    brief = client.get("/api/patients/+919988776611/brief", headers=headers).json()
+    assert brief["visit_count"] == 0
+    assert brief["last_visit"] is None
+    assert "First visit" in brief["summary"]
