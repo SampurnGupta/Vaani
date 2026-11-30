@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vaani — Component Gallery (/ui)</title>
+  <title>Vaani — Interactive Product Tour</title>
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -12,39 +12,41 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <h1 class="brand-name">Vaani</h1>
-        <span class="brand-tag">UI Component Gallery (/ui)</span>
+        <a href="/" style="text-decoration:none;color:inherit;"><h1 class="brand-name">Vaani</h1></a>
+        <span class="brand-tag">Interactive Product Tour &amp; Tutorial</span>
       </div>
       <div class="topbar-controls">
-        <a class="btn" href="/">Back to Console</a>
-        <span class="mode-badge">Demo mode</span>
+        <a class="btn btn-ghost" href="/">Home</a>
+        <a class="btn btn-primary" href="/console">Open Console</a>
+        <span class="mode-badge">Tutorial</span>
       </div>
     </header>
 
     <main class="stack-md" style="margin-top: var(--space-6);">
       <section class="card stack-md">
-        <h2 class="section-title">1. Mic Orb (idle, listening, thinking, error)</h2>
+        <h2 class="section-title">Step 1: Voice Input &amp; Mic Orb</h2>
+        <p class="muted" style="margin:0;">Click any orb below to see how Vaani communicates listening, structuring, and fallback states.</p>
         <div class="row" style="gap: var(--space-6);">
           <div class="orb-wrap">
-            <button class="mic-orb" data-state="idle" aria-label="Mic idle">
+            <button id="tour-orb" class="mic-orb" data-state="idle" type="button" aria-label="Cycle mic orb state">
               <svg class="icon" style="width:28px;height:28px;"><use href="/static/icons/sprite.svg#icon-mic"/></svg>
             </button>
-            <span class="orb-label">Idle (Space)</span>
+            <span id="tour-orb-label" class="orb-label">Idle (click to cycle)</span>
           </div>
           <div class="orb-wrap">
-            <button class="mic-orb" data-state="listening" aria-label="Mic listening">
+            <button class="mic-orb" data-state="listening" type="button" aria-label="Listening example">
               <svg class="icon" style="width:28px;height:28px;"><use href="/static/icons/sprite.svg#icon-mic"/></svg>
             </button>
-            <span class="orb-label">Listening...</span>
+            <span class="orb-label">Listening</span>
           </div>
           <div class="orb-wrap">
-            <button class="mic-orb" data-state="thinking" aria-label="Mic thinking">
+            <button class="mic-orb" data-state="thinking" type="button" aria-label="Thinking example">
               <svg class="icon" style="width:28px;height:28px;"><use href="/static/icons/sprite.svg#icon-mic"/></svg>
             </button>
-            <span class="orb-label">Structuring...</span>
+            <span class="orb-label">Structuring</span>
           </div>
           <div class="orb-wrap">
-            <button class="mic-orb" data-state="error" aria-label="Mic error">
+            <button class="mic-orb" data-state="error" type="button" aria-label="Mic blocked example">
               <svg class="icon" style="width:28px;height:28px;"><use href="/static/icons/sprite.svg#icon-alert"/></svg>
             </button>
             <span class="orb-label">Mic blocked</span>
@@ -53,26 +55,20 @@
       </section>
 
       <section class="card stack-md">
-        <h2 class="section-title">2. Phone Field (valid &amp; invalid) + 3. Simulated Patient Phone</h2>
+        <h2 class="section-title">Step 2: Patient Phone &amp; Demo OTP</h2>
+        <p class="muted" style="margin:0;">Phone numbers are normalized to +91 and verified with a 6-digit OTP shown on the patient's phone.</p>
         <div class="console-grid" style="margin-top:0;">
           <div class="stack-md">
             <div class="phone-field-wrap">
-              <label class="field-label" for="gallery-phone-ok">Valid number (5-5 tabular)</label>
-              <div class="phone-input-box is-valid">
+              <label class="field-label" for="tour-phone">Try typing a 10-digit Indian mobile number</label>
+              <div id="tour-phone-box" class="phone-input-box is-valid">
                 <span class="phone-prefix">+91</span>
-                <input id="gallery-phone-ok" class="phone-input" type="tel" value="98765 43210" readonly>
-                <span class="phone-status-icon" aria-label="Valid">
+                <input id="tour-phone" class="phone-input" type="tel" maxlength="11" value="98765 43210">
+                <span id="tour-phone-tick" class="phone-status-icon" aria-label="Valid">
                   <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
                 </span>
               </div>
-            </div>
-            <div class="phone-field-wrap">
-              <label class="field-label" for="gallery-phone-err">Invalid number</label>
-              <div class="phone-input-box is-invalid">
-                <span class="phone-prefix">+91</span>
-                <input id="gallery-phone-err" class="phone-input" type="tel" value="51234 56789" readonly>
-              </div>
-              <span class="phone-reason">Indian mobile numbers must start with 6, 7, 8, or 9</span>
+              <span id="tour-phone-reason" class="phone-reason"></span>
             </div>
           </div>
 
@@ -88,24 +84,26 @@
       </section>
 
       <section class="card stack-md">
-        <h2 class="section-title">4. Command Chips &amp; 5. Live Transcript</h2>
+        <h2 class="section-title">Step 3: Voice Commands &amp; Live Transcript</h2>
+        <p class="muted" style="margin:0;">Click any command chip to preview what it triggers during a consultation.</p>
         <div class="command-chips" aria-live="polite">
-          <button class="cmd-chip is-recognised">New visit</button>
-          <button class="cmd-chip">History</button>
-          <button class="cmd-chip">End visit</button>
-          <button class="cmd-chip">Send</button>
-          <button class="cmd-chip">Read aloud</button>
+          <button class="cmd-chip" data-tour-cmd="new_visit" type="button">New visit</button>
+          <button class="cmd-chip" data-tour-cmd="history" type="button">History</button>
+          <button class="cmd-chip" data-tour-cmd="end_visit" type="button">End visit</button>
+          <button class="cmd-chip" data-tour-cmd="send" type="button">Send</button>
+          <button class="cmd-chip" data-tour-cmd="read_aloud" type="button">Read aloud</button>
         </div>
-        <div class="transcript-box" aria-live="polite">
-          <div class="transcript-line" data-speaker="doctor">
+        <div id="tour-cmd-feedback" class="notice-item">Click a command chip above to see its action.</div>
+        <div id="tour-transcript" class="transcript-box" aria-live="polite">
+          <div class="transcript-line" data-speaker="doctor" data-seg="1">
             <span class="speaker-tag">Doctor</span>
             <span>Namaste Aarav ji, kya takleef hai?</span>
           </div>
-          <div class="transcript-line" data-speaker="patient">
+          <div class="transcript-line" data-speaker="patient" data-seg="2">
             <span class="speaker-tag">Patient</span>
             <span>मुझे दो दिन से बुखार और खांसी है।</span>
           </div>
-          <div class="transcript-line is-highlighted" data-speaker="doctor">
+          <div class="transcript-line" data-speaker="doctor" data-seg="3">
             <span class="speaker-tag">Doctor</span>
             <span>Take Paracetamol 500 mg after food twice a day for 3 days.</span>
           </div>
@@ -113,10 +111,10 @@
       </section>
 
       <section class="card stack-md">
-        <h2 class="section-title">6. Pre-visit Brief &amp; Timeline</h2>
+        <h2 class="section-title">Step 4: Pre-visit Brief &amp; Patient Timeline</h2>
         <p class="story-card">
-          Aarav visited on <span class="date-chip">16 Oct</span> for seasonal viral fever and cough, and returned on
-          <span class="date-chip">10 Nov</span> for morning acidity. On <span class="date-chip">27 Nov</span>, mild fever recurred.
+          Aarav visited on <span class="date-chip">2026-10-16</span> for seasonal viral fever and cough, and returned on
+          <span class="date-chip">2026-11-10</span> for morning acidity. On <span class="date-chip">2026-11-27</span>, mild fever recurred.
           <span class="muted">Summary of recorded visits, not a diagnosis.</span>
         </p>
         <div class="facts-row">
@@ -126,7 +124,7 @@
         </div>
         <div class="timeline">
           <div class="timeline-node">
-            <strong>27 Nov — Recurring seasonal fever</strong>
+            <strong>2026-11-27 — Recurring seasonal fever</strong>
             <blockquote class="patient-quote">हल्का बुखार वापस आया है और कमजोरी लग रही है।</blockquote>
             <div class="row"><span class="med-chip">Pantoprazole 40 mg</span><span class="med-chip">Dolo 650 mg</span></div>
           </div>
@@ -134,26 +132,31 @@
       </section>
 
       <section class="card stack-md">
-        <h2 class="section-title">7. Report Assembly (Review), 8. Schedule Strip, 9. WhatsApp Preview, 10. Listen, 11. Skeletons</h2>
+        <h2 class="section-title">Step 5: Doctor Review &amp; Source Traceability</h2>
+        <p class="muted" style="margin:0;">Click "Line #3" below to highlight the exact transcript line above that the medicine came from.</p>
         <div class="diff-strip">
           <strong>Changes since last visit:</strong>
-          <span class="med-chip">+ Dolo 650 mg</span>
+          <span class="med-chip">+ Paracetamol 500 mg</span>
           <span class="muted">Pantoprazole 40 mg unchanged</span>
         </div>
-        <div class="review-field needs-review">
+        <div id="tour-review-card" class="review-field needs-review">
           <div class="row" style="justify-content: space-between;">
-            <strong>Paracetmol 500 mg <span class="flag-label">Check this</span></strong>
-            <button class="source-tag" type="button">Line #3</button>
+            <strong>Paracetamol 500 mg <span id="tour-flag-label" class="flag-label">Check this</span></strong>
+            <button id="tour-source-btn" class="source-tag" type="button">Line #3</button>
           </div>
           <span class="muted">1 tablet • twice a day • after food • 3 days</span>
+          <div style="margin-top:8px;">
+            <button id="tour-ack-btn" class="btn" type="button" style="min-height:34px;font-size:13px;">Mark checked</button>
+          </div>
         </div>
+      </section>
+
+      <section class="card stack-md">
+        <h2 class="section-title">Step 6: Patient Schedule, Listen Aloud &amp; WhatsApp Delivery</h2>
         <div class="schedule-strip">
           <div class="schedule-col">
             <h4>Morning</h4>
-            <div class="schedule-chip">
-              <span>Pantoprazole 40 mg</span>
-              <span class="muted">Before food</span>
-            </div>
+            <div class="schedule-chip"><span>Pantoprazole 40 mg</span><span class="muted">Before food</span></div>
           </div>
           <div class="schedule-col">
             <h4>Afternoon</h4>
@@ -161,22 +164,16 @@
           </div>
           <div class="schedule-col">
             <h4>Night</h4>
-            <div class="schedule-chip">
-              <span>Paracetamol 500 mg</span>
-              <span class="muted">After food</span>
-            </div>
+            <div class="schedule-chip"><span>Paracetamol 500 mg</span><span class="muted">After food</span></div>
           </div>
         </div>
         <div class="row" style="justify-content: space-between; align-items: start;">
           <div class="stack-sm">
-            <button class="listen-pill" type="button">
+            <button id="tour-listen-btn" class="listen-pill" type="button">
               <svg class="icon"><use href="/static/icons/sprite.svg#icon-speaker"/></svg>
-              <span>Listen (English)</span>
+              <span id="tour-listen-label">Listen (English)</span>
             </button>
-            <div class="stack-sm" style="width:240px;">
-              <div class="skeleton w-80"></div>
-              <div class="skeleton w-60"></div>
-            </div>
+            <span id="tour-listen-status" class="muted" aria-live="polite">Click Listen to hear the sample schedule aloud.</span>
           </div>
           <div class="patient-phone">
             <div class="patient-phone-bar"></div>
@@ -197,5 +194,7 @@
       <span>Vaani records and structures what the doctor says; it never prescribes.</span>
     </footer>
   </div>
+
+  <script type="module" src="/static/js/ui_tour.js"></script>
 </body>
 </html>

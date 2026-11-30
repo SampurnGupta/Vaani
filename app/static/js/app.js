@@ -108,6 +108,7 @@ async function fillPhoneFromSpoken(text) {
     activeChallengeId = otpData.challenge_id;
     if (simCode && otpData.demo_code) {
       simCode.textContent = otpData.demo_code;
+      window.alert(`Vaani Demo OTP for ${lookupData.normalized_phone}: ${otpData.demo_code}`);
     }
     if (lookupStatus) {
       lookupStatus.textContent = lookupData.exists
@@ -119,6 +120,21 @@ async function fillPhoneFromSpoken(text) {
     document.getElementById("otp-code-input")?.focus();
   } catch {
     showSttError("Network error during lookup. Please try again.");
+  }
+}
+
+function setAuthControlsEnabled(enabled) {
+  const histTab = document.getElementById("tab-history");
+  if (histTab) {
+    histTab.disabled = !enabled;
+    histTab.title = enabled ? "" : "Verify patient OTP first";
+  }
+  for (const cmd of ["history", "end_visit", "send", "read_aloud"]) {
+    const chip = document.querySelector(`.cmd-chip[data-cmd="${cmd}"]`);
+    if (chip) {
+      chip.disabled = !enabled;
+      chip.title = enabled ? "" : "Verify patient OTP first";
+    }
   }
 }
 
@@ -157,6 +173,7 @@ async function handleVerifyOtp() {
     activeSessionToken = data.session_token;
     activePatient = data.patient;
     transcriptSegments = [];
+    setAuthControlsEnabled(true);
     const railName = document.getElementById("rail-name");
     const railPhone = document.getElementById("rail-phone");
     if (railName) railName.textContent = data.patient.name;
@@ -742,6 +759,7 @@ document.getElementById("btn-new-visit")?.addEventListener("click", () => {
   activeChallengeId = null;
   activeSessionToken = null;
   activePatient = null;
+  setAuthControlsEnabled(false);
   document.getElementById("otp-panel")?.classList.add("hidden");
   setStep("start");
 });
@@ -757,6 +775,7 @@ document.getElementById("btn-use-sample")?.addEventListener("click", async () =>
 
 document.querySelectorAll(".cmd-chip").forEach((chip) => {
   chip.addEventListener("click", () => {
+    if (chip.disabled) return;
     chip.classList.add("is-recognised");
     setTimeout(() => chip.classList.remove("is-recognised"), 1200);
     const cmd = chip.dataset.cmd;
@@ -764,6 +783,12 @@ document.querySelectorAll(".cmd-chip").forEach((chip) => {
     if (cmd === "history") setTab("history");
     if (cmd === "end_visit") endVisitAndSave();
     if (cmd === "send") approveAndSend();
+    if (cmd === "read_aloud" && "speechSynthesis" in window && activeDraft) {
+      const meds = (activeDraft.medicines || []).map((m) => `${m.name} ${m.strength || ""}`).join(", ");
+      const utt = new SpeechSynthesisUtterance(meds ? `Medicines: ${meds}` : "No medicines recorded yet.");
+      utt.lang = document.getElementById("lang-select")?.value || "en-IN";
+      window.speechSynthesis.speak(utt);
+    }
   });
 });
 
@@ -814,6 +839,7 @@ async function handleLookupAndOtp() {
     activeChallengeId = otpData.challenge_id;
     if (simCode && otpData.demo_code) {
       simCode.textContent = otpData.demo_code;
+      window.alert(`Vaani Demo OTP for ${lookupData.normalized_phone}: ${otpData.demo_code}`);
     }
     if (lookupStatus) {
       lookupStatus.textContent = lookupData.exists
@@ -825,6 +851,21 @@ async function handleLookupAndOtp() {
     document.getElementById("otp-code-input")?.focus();
   } catch {
     showSttError("Network error during lookup. Please try again.");
+  }
+}
+
+function setAuthControlsEnabled(enabled) {
+  const histTab = document.getElementById("tab-history");
+  if (histTab) {
+    histTab.disabled = !enabled;
+    histTab.title = enabled ? "" : "Verify patient OTP first";
+  }
+  for (const cmd of ["history", "end_visit", "send", "read_aloud"]) {
+    const chip = document.querySelector(`.cmd-chip[data-cmd="${cmd}"]`);
+    if (chip) {
+      chip.disabled = !enabled;
+      chip.title = enabled ? "" : "Verify patient OTP first";
+    }
   }
 }
 
@@ -863,6 +904,7 @@ async function handleVerifyOtp() {
     activeSessionToken = data.session_token;
     activePatient = data.patient;
     transcriptSegments = [];
+    setAuthControlsEnabled(true);
     const railName = document.getElementById("rail-name");
     const railPhone = document.getElementById("rail-phone");
     if (railName) railName.textContent = data.patient.name;

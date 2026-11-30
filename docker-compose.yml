@@ -5,6 +5,9 @@ services:
       - "${PORT:-3000}:3000"
     volumes:
       - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false
     environment:
       - PORT=3000
       - DATABASE_PATH=/app/data/vaani.db

@@ -216,6 +216,12 @@
   color: #FFFFFF;
 }
 
+.cmd-chip:disabled,
+.nav-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* 5. Live transcript (no bubbles, thin speaker marker) */
 .transcript-box {
   position: relative;

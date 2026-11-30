@@ -17,14 +17,13 @@ def test_ui_gallery_serves_all_components() -> None:
     res = client.get("/ui")
     assert res.status_code == 200
     for marker in (
-        "1. Mic Orb",
-        "2. Phone Field",
-        "4. Command Chips",
-        "6. Pre-visit Brief",
-        "8. Schedule Strip",
-        "9. WhatsApp Preview",
-        "10. Listen",
-        "11. Skeletons",
+        "Step 1: Voice Input",
+        "Step 2: Patient Phone",
+        "Step 3: Voice Commands",
+        "Step 4: Pre-visit Brief",
+        "Step 5: Doctor Review",
+        "Step 6: Patient Schedule",
+        "ui_tour.js",
     ):
         assert marker in res.text
 
@@ -34,12 +33,12 @@ def test_homepage_and_console_routes() -> None:
 
     home = client.get("/")
     assert home.status_code == 200
-    for marker in ("For Doctors", "For Patients", "Doctor Login / Sign up", "Start Consultation", "Demo mode"):
+    for marker in ("For Doctors", "For Patients", "Doctor Login / Sign up", "Start Consultation", "Demo mode", "Interactive Demo"):
         assert marker in home.text
 
     console = client.get("/console")
     assert console.status_code == 200
-    for panel_id in ("panel-start", "panel-consult", "panel-review", "panel-sent", "history-view"):
+    for panel_id in ("panel-start", "panel-consult", "panel-review", "panel-sent", "history-view", "btn-home"):
         assert panel_id in console.text
 
 
