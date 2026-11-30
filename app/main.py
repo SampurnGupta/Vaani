@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.routes.health import router as health_router
+from app.routes.intent import router as intent_router
 from app.routes.otp import router as otp_router
 from app.routes.patients import router as patients_router
 from app.routes.report import router as report_router
@@ -36,6 +37,7 @@ app = FastAPI(
 )
 
 app.include_router(health_router)
+app.include_router(intent_router)
 app.include_router(otp_router)
 app.include_router(patients_router)
 app.include_router(stt_router)

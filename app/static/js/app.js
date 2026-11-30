@@ -755,8 +755,24 @@ document.getElementById("btn-use-sample")?.addEventListener("click", async () =>
   await runSamplePlayback();
 });
 
+document.querySelectorAll(".cmd-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    chip.classList.add("is-recognised");
+    setTimeout(() => chip.classList.remove("is-recognised"), 1200);
+    const cmd = chip.dataset.cmd;
+    if (cmd === "new_visit") setStep("start");
+    if (cmd === "history") setTab("history");
+    if (cmd === "end_visit") endVisitAndSave();
+    if (cmd === "send") approveAndSend();
+  });
+});
+
 document.addEventListener("keydown", (e) => {
   const tag = document.activeElement?.tagName;
+  if (e.code === "Escape") {
+    stopListening();
+    return;
+  }
   if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && tag !== "BUTTON") {
     e.preventDefault();
     toggleListening();
