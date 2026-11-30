@@ -2,23 +2,37 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.routes.health import router as health_router
+from app.routes.patients import router as patients_router
+from app.seed import run_seed
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Initialize SQLite schema and seed synthetic data if DB is empty."""
+    run_seed(only_if_empty=True)
+    yield
+
 
 app = FastAPI(
     title="Vaani",
     description="Voice-first consultation memory for clinics with no EMR.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.include_router(health_router)
+app.include_router(patients_router)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

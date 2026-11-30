@@ -1,22 +1,23 @@
 # PROGRESS
 
-## Current phase: 0: Foundations and no-key boot (awaiting Docker daemon check & STT/LLM choice)
+## Current phase: 1: Data layer, seed, phone logic (complete) -> Next: Phase 2
 
 ## Task log
-- [x] 0.1 Scaffold repo layout, Dockerfile, docker-compose.yml : evidence: `Dockerfile`, `docker-compose.yml`, `requirements.txt`, `pyproject.toml`, `app/` and `data/` layout created.
-- [x] 0.2 config.py with safe defaults and mode computation : evidence: `app/config.py`; `pytest -q` (`test_default_modes_are_all_demo`, `test_stt_key_flips_only_stt_to_live`, `test_demo_mode_flag_overrides_keys` passed).
-- [x] 0.3 Provider interfaces (base.py) and demo implementations + real stubs : evidence: `app/providers/{stt,llm,otp,messaging}/{base,demo,live}.py`.
-- [x] 0.4 GET /api/health, GET /api/config, branded index.html shell with mode badge : evidence: `curl -sS http://127.0.0.1:3000/api/health` -> `{"status":"ok","service":"vaani","modes":{"stt":"demo","llm":"demo","otp":"demo","messaging":"demo"}}`; `/` serves Vaani shell with `Demo mode` badge.
-- [x] 0.5 .env.example and README.md stub : evidence: `.env.example` (placeholders only) and `README.md`.
-- [x] 0.6 scripts/check_secrets.sh and Phase 0 tests : evidence: `.\.venv\Scripts\pytest.exe -q` -> `5 passed`; secrets grep clean (0 matches).
+- [x] 0.1-0.6 Phase 0 + Gate 0 Docker verification : evidence: `docker compose up --build -d` -> `/api/health` returned `{"status":"ok","service":"vaani","modes":{"stt":"demo","llm":"demo","otp":"demo","messaging":"demo"}}`; `/` returned `Demo mode` badge.
+- [x] Sarvam STT setup : evidence: `sarvamai-0.1.50` installed and added to `requirements.txt`; `.env` created with `SARVAM_API_KEY=dummy` (gitignored); `scripts/sarvam_stt_smoke.py` reached `api.sarvam.ai` (`saaras:v4`) and returned HTTP 403 `invalid_api_key_error` for dummy key.
+- [x] 1.1 schema.sql and db.py : evidence: `app/schema.sql`, `app/db.py` implementing clinics, patients, otp_challenges, sessions, visits, brief_cache.
+- [x] 1.2 services/phone.py : evidence: `app/services/phone.py` normalizing +91 numbers and parsing English/Hindi Roman/Devanagari/double/triple spoken digits (`29` parametrized cases in `tests/test_phase1.py` passed).
+- [x] 1.3 seed.py : evidence: `app/seed.py` (idempotent; runs on app startup if DB empty; `test_seed_is_idempotent` passed).
+- [x] 1.4 medicines.json + services/medicine_check.py : evidence: `data/medicines.json` ("starter list, unverified") and `app/services/medicine_check.py` (`test_medicine_check_flags_and_suggestions` passed).
+- [x] 1.5 POST /api/patients/lookup : evidence: `app/routes/patients.py` returning `{exists, normalized_phone, name}` only (`test_patient_lookup_returns_name_only_no_history` passed; `37 passed` in `.\.venv\Scripts\pytest.exe -q`).
 
 ## Decisions
 - 2026-11-30 Stack: Python 3.12 (Docker) + FastAPI + uvicorn + pydantic v2 + httpx + stdlib sqlite3 + vanilla ES modules (no bundler). Confirmed per AGENTS.md and PLAN.md.
 - 2026-11-30 Added `pyproject.toml` with `pythonpath = ["."]` so `pytest -q` resolves `app.*` imports cleanly.
+- 2026-11-30 Added `sarvamai>=0.1.0` to `requirements.txt` for Sarvam AI STT (`saaras:v4`), chosen by user.
 
 ## Blockers / questions for the user
-- Docker Desktop daemon was not running (`//./pipe/dockerDesktopLinuxEngine` not found), so `docker compose up --build` could not be executed in Phase 0; local `uvicorn` + `pytest -q` verified instead.
-- Awaiting user confirmation on free/reliable STT, TTS, and LLM providers before Phase 3/7.
+- None for Phase 2. Still need user's choice of LLM provider/model before Phase 5/7 (or we can use Sarvam/OpenAI/Gemini depending on user's key).
 
 ## Ideas (not built)
 
