@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaani — Consultation Memory</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-name">Vaani</h1>
+        <span class="brand-tag">Consultation memory for clinics</span>
+      </div>
+      <div class="topbar-right">
+        <span id="mode-badge" class="mode-badge" aria-live="polite">Demo mode</span>
+      </div>
+    </header>
+
+    <main class="console-grid">
+      <section class="card" aria-labelledby="stage-heading">
+        <h2 id="stage-heading" class="stage-title">Start consultation</h2>
+        <p class="muted">
+          The doctor talks, the patient leaves with a clear record, and the next visit starts with full context.
+        </p>
+        <p class="muted" id="mode-summary">Checking runtime configuration...</p>
+      </section>
+
+      <aside class="card" aria-label="Patient and runtime status">
+        <h2 class="stage-title" style="font-size: 20px;">Clinic status</h2>
+        <p class="muted">Dr. Demo — Synthetic clinic</p>
+        <ul id="notice-list" class="notice-list">
+          <li class="notice-item">Loading configuration...</li>
+        </ul>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Prototype: use fake data</span>
+      <span>Vaani records and structures what the doctor says; it never prescribes.</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
