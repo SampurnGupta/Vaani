@@ -32,6 +32,8 @@ from app.services.intent import parse_intent_rules
         ("report bhej do", "review", "send_report", None, None),
         ("read aloud", "sent", "read_aloud", None, None),
         ("padh kar sunao", "sent", "read_aloud", None, None),
+        ("go home", "start", "go_home", None, None),
+        ("open console", "home", "open_console", None, None),
         ("go back", "review", "go_back", None, None),
         ("cancel", "start", "cancel", None, None),
         ("switch to hindi", "start", "set_language", None, "hi-IN"),

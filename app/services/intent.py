@@ -57,6 +57,12 @@ def parse_intent_rules(text: str, context: str = "start") -> IntentResult:
     if any(k in low for k in ("read aloud", "listen", "padh kar sunao", "sunao", "सुनो")):
         return IntentResult(intent="read_aloud")
 
+    if any(k in low for k in ("go home", "home page", "homepage", "back to home", "ghar")):
+        return IntentResult(intent="go_home")
+
+    if any(k in low for k in ("open console", "doctor console", "console kholo")):
+        return IntentResult(intent="open_console")
+
     if any(k in low for k in ("go back", "pichhe", "peeche", "वापस")):
         return IntentResult(intent="go_back")
 
