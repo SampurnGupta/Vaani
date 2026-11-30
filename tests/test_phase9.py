@@ -75,3 +75,9 @@ def test_voice_intake_confirm_and_otp_intents() -> None:
     otp = parse_intent_rules("four eight two nine one seven", context="otp")
     assert otp.intent == "otp_code"
     assert otp.otp_code == "482917"
+
+    wa = parse_intent_rules("WhatsApp it", context="review")
+    assert wa.intent == "send_report"
+
+    prev = parse_intent_rules("preview it", context="review")
+    assert prev.intent == "preview_report"

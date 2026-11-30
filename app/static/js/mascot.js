@@ -6,8 +6,8 @@ function createMascotDock() {
   dock.setAttribute("aria-label", "Vaani voice assistant");
 
   dock.innerHTML = `
-    <div id="vaani-mascot-pill" class="vaani-mascot-pill is-hidden" aria-live="polite">
-      Say "Vaani" or press Ctrl+M
+    <div id="vaani-mascot-pill" class="vaani-mascot-pill" aria-live="polite">
+      Vaani ready — say "Vaani" or press Ctrl+M
     </div>
     <div class="vaani-mascot-stage">
       <button id="vaani-mascot-btn" class="vaani-mascot-btn" data-state="idle" type="button" title="Vaani Voice Assistant (Say 'Vaani' or Ctrl+M)" aria-label="Vaani Voice Assistant">
@@ -39,6 +39,8 @@ function createMascotDock() {
 
 const { btn: mascotBtn, pill: mascotPill } = createMascotDock();
 let listening = false;
+let wakeStarted = false;
+let greetedThisLoad = false;
 let hideTimer = null;
 
 function showPill(text, persist = false) {
@@ -47,7 +49,7 @@ function showPill(text, persist = false) {
   mascotPill.classList.remove("is-hidden");
   clearTimeout(hideTimer);
   if (!persist) {
-    hideTimer = setTimeout(() => mascotPill.classList.add("is-hidden"), 4000);
+    hideTimer = setTimeout(() => mascotPill.classList.add("is-hidden"), 4500);
   }
 }
 
@@ -70,10 +72,12 @@ function getVoiceContext() {
   }
   const consultPanel = document.getElementById("panel-consult");
   if (consultPanel && !consultPanel.classList.contains("hidden")) return "consult";
+  const reviewPanel = document.getElementById("panel-review");
+  if (reviewPanel && !reviewPanel.classList.contains("hidden")) return "review";
   return "start";
 }
 
-async function handleVoiceUtterance(text) {
+export async function handleVoiceUtterance(text) {
   if (!text) return;
   showPill(`Heard: "${text}"`);
   const context = getVoiceContext();
@@ -88,12 +92,14 @@ async function handleVoiceUtterance(text) {
     const hooks = window.__vaaniConsole || {};
 
     if (intentData.intent === "go_home") {
+      sessionStorage.setItem("vaani_active", listening ? "1" : "0");
       window.location.href = "/";
       return;
     }
     if (intentData.intent === "open_console" || intentData.intent === "start_consultation") {
+      sessionStorage.setItem("vaani_active", "1");
       if (!window.location.pathname.startsWith("/console")) {
-        window.location.href = "/console";
+        window.location.href = "/console?greeted=1";
         return;
       }
       document.getElementById("btn-to-consult")?.click();
@@ -113,7 +119,8 @@ async function handleVoiceUtterance(text) {
     }
     if (intentData.intent === "new_visit") {
       if (!window.location.pathname.startsWith("/console")) {
-        window.location.href = "/console";
+        sessionStorage.setItem("vaani_active", "1");
+        window.location.href = "/console?greeted=1";
         return;
       }
       document.getElementById("btn-new-visit")?.click();
@@ -135,6 +142,16 @@ async function handleVoiceUtterance(text) {
       document.getElementById("btn-approve-send")?.click();
       return;
     }
+    if (intentData.intent === "preview_report") {
+      const openBtn = document.getElementById("btn-open-report");
+      if (openBtn && openBtn.getAttribute("href") && openBtn.getAttribute("href") !== "#") {
+        window.open(openBtn.getAttribute("href"), "_blank", "noopener");
+      } else {
+        document.getElementById("review-fields")?.scrollIntoView({ behavior: "smooth" });
+        vaaniSpeak("Showing report preview on screen. Say WhatsApp it when ready to send.");
+      }
+      return;
+    }
     if (intentData.intent === "read_aloud") {
       document.querySelector('.cmd-chip[data-cmd="read_aloud"]')?.click();
       document.getElementById("btn-listen")?.click();
@@ -144,6 +161,8 @@ async function handleVoiceUtterance(text) {
     showPill("Voice command could not be processed.");
   }
 }
+
+window.__vaaniProcessText = handleVoiceUtterance;
 
 const universalMic = new MicCapture({
   onLevel: (lvl) => {
@@ -171,6 +190,7 @@ const universalMic = new MicCapture({
   },
   onError: (msg) => {
     listening = false;
+    sessionStorage.setItem("vaani_active", "0");
     if (mascotBtn) mascotBtn.dataset.state = "idle";
     showPill(msg);
   },
@@ -179,6 +199,7 @@ const universalMic = new MicCapture({
 async function toggleUniversalMic(forceStart = false) {
   if (listening && !forceStart) {
     listening = false;
+    sessionStorage.setItem("vaani_active", "0");
     universalMic.stop();
     if (mascotBtn) {
       mascotBtn.dataset.state = "idle";
@@ -190,19 +211,22 @@ async function toggleUniversalMic(forceStart = false) {
   if (listening) return;
 
   listening = true;
+  sessionStorage.setItem("vaani_active", "1");
   if (mascotBtn) mascotBtn.dataset.state = "listening";
   showPill("Vaani is listening...", true);
   const ok = await universalMic.start();
   if (!ok) {
     listening = false;
+    sessionStorage.setItem("vaani_active", "0");
     if (mascotBtn) mascotBtn.dataset.state = "idle";
   }
 }
 
-// Always-on zero-cost browser wake-word listener ("Vaani" / "Hi Vaani")
 function startWakeWordListener() {
+  if (wakeStarted) return;
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) return;
+  wakeStarted = true;
 
   const rec = new SpeechRec();
   rec.continuous = true;
@@ -216,7 +240,7 @@ function startWakeWordListener() {
     if (!transcript) return;
 
     if (/\b(vaani|vani|hi vaani|hey vaani)\b/i.test(transcript)) {
-      const remainder = transcript.replace(/^.*?\b(hi\s+)?(vaani|vani)\b[,:\s]*/i, "").trim();
+      const remainder = transcript.replace(/^.*?\b(hi\s+|hey\s+)?(vaani|vani)\b[,:\s]*/i, "").trim();
       if (remainder) {
         await handleVoiceUtterance(remainder);
       } else {
@@ -229,20 +253,27 @@ function startWakeWordListener() {
   };
 
   rec.onend = () => {
-    // Restart wake listener to keep Vaani always ready
     setTimeout(() => {
       try {
         rec.start();
       } catch {
-        // ignore if already started or mic blocked
+        // ignore if already started
       }
-    }, 600);
+    }, 500);
   };
 
   try {
     rec.start();
   } catch {
-    // Browser may require a click first before starting SpeechRecognition
+    wakeStarted = false;
+  }
+}
+
+function greetOnLoad() {
+  if (greetedThisLoad) return;
+  greetedThisLoad = true;
+  if (!window.location.search.includes("greeted=1")) {
+    vaaniSpeak("Hi Doctor, how are you? I'm ready to start with the consultation whenever you are.");
   }
 }
 
@@ -261,5 +292,19 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Start wake-word listener on first user interaction if not already started
-window.addEventListener("pointerdown", () => startWakeWordListener(), { once: true });
+window.addEventListener("DOMContentLoaded", () => {
+  greetOnLoad();
+  startWakeWordListener();
+  if (sessionStorage.getItem("vaani_active") === "1") {
+    toggleUniversalMic(true);
+  }
+});
+
+window.addEventListener(
+  "pointerdown",
+  () => {
+    greetOnLoad();
+    startWakeWordListener();
+  },
+  { once: true }
+);

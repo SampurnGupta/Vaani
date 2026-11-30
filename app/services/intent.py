@@ -90,8 +90,11 @@ def parse_intent_rules(text: str, context: str = "start") -> IntentResult:
     if any(k in low for k in ("approve", "manzoor", "confirm report", "मंजूर")):
         return IntentResult(intent="approve_report")
 
-    if any(k in low for k in ("send report", "send whatsapp", "whatsapp bhejo", "bhej do", "भेजो")) or low == "send":
+    if any(k in low for k in ("send report", "send whatsapp", "whatsapp it", "whatsapp bhejo", "bhej do", "send it", "भेजो")) or low == "send":
         return IntentResult(intent="send_report")
+
+    if any(k in low for k in ("preview", "preview it", "show report", "open report")):
+        return IntentResult(intent="preview_report")
 
     if any(k in low for k in ("read aloud", "listen", "padh kar sunao", "sunao", "सुनो")):
         return IntentResult(intent="read_aloud")

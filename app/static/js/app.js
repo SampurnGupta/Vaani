@@ -446,7 +446,11 @@ const mic = new MicCapture({
       }
       for (const ev of data.events || []) {
         if (currentStep === "start" && ev.text) {
-          await fillPhoneFromSpoken(ev.text);
+          if (window.__vaaniProcessText) {
+            await window.__vaaniProcessText(ev.text);
+          } else {
+            await fillPhoneFromSpoken(ev.text);
+          }
         } else if (currentStep === "consult" && ev.text) {
           appendTranscriptLine(ev);
         }
@@ -565,6 +569,9 @@ async function endVisitAndSave() {
         const extData = await extRes.json();
         activeDraft = extData.draft;
         renderReview(extData.draft, extData.diff, extData.segments || transcriptSegments);
+        window.vaaniSpeak?.(
+          "Hi doctor, the report is generated. Should I WhatsApp it or do you want to preview it?"
+        );
       }
     } catch {
       if (reviewFields) reviewFields.innerHTML = '<p class="muted">Extraction failed. Please retry.</p>';
@@ -704,6 +711,7 @@ async function approveAndSend() {
     const sendData = sendRes.ok ? await sendRes.json() : {};
     renderSentPanel(activeDraft, appData, sendData);
     setStep("sent");
+    window.vaaniSpeak?.("Report approved and ready on WhatsApp.");
   } catch {
     if (errEl) errEl.textContent = "Network error approving visit.";
   }
