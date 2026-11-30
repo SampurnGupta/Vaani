@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,8 @@ from pydantic import BaseModel
 from app.config import load_settings
 from app.db import db_session, get_patient_by_phone
 from app.providers.llm.live import LiveLLMProvider
+from app.services.diff import diff_medicines
+from app.services.extraction import VisitExtraction, extract_visit_data
 from app.services.session import extract_bearer_token, require_patient_session, utc_now
 
 router = APIRouter(prefix="/api/visits", tags=["visits"])
@@ -109,3 +112,141 @@ async def save_transcript(
         )
 
     return {"visit_id": visit_id, "segments": segments, "ended_at": ended_at}
+
+
+def _previous_approved_medicines(patient_id: int, current_visit_id: int) -> list[dict[str, Any]]:
+    with db_session() as conn:
+        row = conn.execute(
+            "SELECT structured_json FROM visits "
+            "WHERE patient_id = ? AND id != ? AND approved_at IS NOT NULL "
+            "ORDER BY started_at DESC, id DESC LIMIT 1",
+            (patient_id, current_visit_id),
+        ).fetchone()
+    if row is None or not row["structured_json"]:
+        return []
+    try:
+        data = json.loads(str(row["structured_json"]))
+        return list(data.get("medicines", []))
+    except json.JSONDecodeError:
+        return []
+
+
+@router.post("/{visit_id}/extract")
+async def extract_visit(
+    visit_id: int,
+    token: str | None = Depends(extract_bearer_token),
+) -> dict[str, Any]:
+    """Extract structured draft from the visit transcript and diff vs previous approved visit."""
+    visit = _get_visit_and_verify_session(visit_id, token)
+    segments = json.loads(str(visit["transcript_json"] or "[]"))
+    draft = await extract_visit_data(segments, lang=str(visit.get("report_language") or "en-IN"))
+    draft_dict = draft.model_dump()
+
+    with db_session() as conn:
+        conn.execute(
+            "UPDATE visits SET structured_json = ? WHERE id = ?",
+            (json.dumps(draft_dict, ensure_ascii=False), visit_id),
+        )
+
+    prev_meds = _previous_approved_medicines(int(visit["patient_id"]), visit_id)
+    diff = diff_medicines(draft_dict.get("medicines", []), prev_meds)
+    return {"visit_id": visit_id, "draft": draft_dict, "diff": diff, "segments": segments}
+
+
+@router.put("/{visit_id}/draft")
+def update_draft(
+    visit_id: int,
+    payload: VisitExtraction,
+    token: str | None = Depends(extract_bearer_token),
+) -> dict[str, Any]:
+    """Save doctor edits to the structured visit draft."""
+    visit = _get_visit_and_verify_session(visit_id, token)
+    draft_dict = payload.model_dump()
+    with db_session() as conn:
+        conn.execute(
+            "UPDATE visits SET structured_json = ? WHERE id = ?",
+            (json.dumps(draft_dict, ensure_ascii=False), visit_id),
+        )
+    prev_meds = _previous_approved_medicines(int(visit["patient_id"]), visit_id)
+    diff = diff_medicines(draft_dict.get("medicines", []), prev_meds)
+    return {"visit_id": visit_id, "draft": draft_dict, "diff": diff}
+
+
+@router.post("/{visit_id}/approve")
+def approve_visit(
+    visit_id: int,
+    token: str | None = Depends(extract_bearer_token),
+) -> dict[str, Any]:
+    """Doctor-approve the visit draft and generate a 128-bit URL-safe report token."""
+    visit = _get_visit_and_verify_session(visit_id, token)
+    if not visit.get("structured_json"):
+        raise HTTPException(status_code=400, detail="Extract or save a draft before approving")
+
+    draft = VisitExtraction.model_validate(json.loads(str(visit["structured_json"])))
+    unresolved = [s.text for s in draft.symptoms if s.needs_review] + [
+        m.name for m in draft.medicines if m.needs_review
+    ]
+    if unresolved:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Resolve needs_review items before approving: {', '.join(unresolved)}",
+        )
+
+    approved_at = utc_now().isoformat()
+    report_token = visit.get("report_token") or secrets.token_urlsafe(16)
+    with db_session() as conn:
+        conn.execute(
+            "UPDATE visits SET approved_at = ?, report_token = ? WHERE id = ?",
+            (approved_at, report_token, visit_id),
+        )
+
+    settings = load_settings()
+    return {
+        "visit_id": visit_id,
+        "approved_at": approved_at,
+        "report_token": report_token,
+        "report_url": f"{settings.app_base_url}/r/{report_token}",
+    }
+
+
+@router.get("/{visit_id}/report")
+def get_visit_report(
+    visit_id: int,
+    lang: str | None = None,
+    token: str | None = Depends(extract_bearer_token),
+) -> dict[str, Any]:
+    """Return approved visit report; 409 before doctor approval."""
+    visit = _get_visit_and_verify_session(visit_id, token)
+    if not visit.get("approved_at"):
+        raise HTTPException(status_code=409, detail="Visit must be approved by the doctor first")
+    return {
+        "visit_id": visit_id,
+        "approved_at": visit["approved_at"],
+        "report_token": visit["report_token"],
+        "language": lang or visit["report_language"],
+        "report": json.loads(str(visit["structured_json"] or "{}")),
+    }
+
+
+class SendReportRequest(BaseModel):
+    channel: str = "whatsapp"
+
+
+@router.post("/{visit_id}/send")
+def send_visit_report(
+    visit_id: int,
+    payload: SendReportRequest,
+    token: str | None = Depends(extract_bearer_token),
+) -> dict[str, Any]:
+    """Send approved report to patient; 409 before doctor approval."""
+    visit = _get_visit_and_verify_session(visit_id, token)
+    if not visit.get("approved_at"):
+        raise HTTPException(status_code=409, detail="Visit must be approved by the doctor before sending")
+    settings = load_settings()
+    report_url = f"{settings.app_base_url}/r/{visit['report_token']}"
+    return {
+        "visit_id": visit_id,
+        "channel": payload.channel,
+        "report_url": report_url,
+        "status": "ready",
+    }

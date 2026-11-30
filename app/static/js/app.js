@@ -10,6 +10,7 @@ let activeSessionToken = null;
 let activePatient = null;
 let activeVisitId = null;
 let transcriptSegments = [];
+let activeDraft = null;
 
 function setStep(stepName) {
   currentStep = stepName;
@@ -508,6 +509,12 @@ document.querySelectorAll(".step-pill").forEach((pill) => {
 });
 async function endVisitAndSave() {
   stopListening();
+  setStep("review");
+  const reviewFields = document.getElementById("review-fields");
+  if (reviewFields) {
+    reviewFields.innerHTML = '<div class="skeleton w-80"></div><div class="skeleton w-60"></div>';
+  }
+
   if (activeVisitId && activeSessionToken) {
     try {
       const res = await fetch(`/api/visits/${activeVisitId}/transcript`, {
@@ -522,11 +529,146 @@ async function endVisitAndSave() {
         const data = await res.json();
         transcriptSegments = data.segments || transcriptSegments;
       }
+
+      const extRes = await fetch(`/api/visits/${activeVisitId}/extract`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${activeSessionToken}` },
+      });
+      if (extRes.ok) {
+        const extData = await extRes.json();
+        activeDraft = extData.draft;
+        renderReview(extData.draft, extData.diff, extData.segments || transcriptSegments);
+      }
     } catch {
-      // proceed to review even if offline
+      if (reviewFields) reviewFields.innerHTML = '<p class="muted">Extraction failed. Please retry.</p>';
     }
   }
-  setStep("review");
+}
+
+function highlightSourceLines(ids) {
+  document.querySelectorAll("#review-transcript .transcript-line").forEach((el) => {
+    const sid = Number(el.dataset.segmentId);
+    el.classList.toggle("is-highlighted", (ids || []).includes(sid));
+  });
+}
+
+function updateApproveButtonState() {
+  const btn = document.getElementById("btn-approve-send");
+  if (!btn || !activeDraft) return;
+  const hasFlagged =
+    (activeDraft.symptoms || []).some((s) => s.needs_review) ||
+    (activeDraft.medicines || []).some((m) => m.needs_review);
+  btn.disabled = hasFlagged;
+}
+
+function renderReview(draft, diff, segments) {
+  const diffEl = document.getElementById("review-diff");
+  const fieldsEl = document.getElementById("review-fields");
+  const txEl = document.getElementById("review-transcript");
+  if (!draft || !fieldsEl) return;
+
+  if (diffEl && diff) {
+    const parts = [];
+    (diff.added || []).forEach((m) => parts.push(`<span class="med-chip">+ ${escapeHtml(m.name)}</span>`));
+    (diff.stopped || []).forEach((m) => parts.push(`<span class="med-chip" style="background:var(--error-soft);color:var(--error);">− ${escapeHtml(m.name)}</span>`));
+    (diff.changed || []).forEach((c) => parts.push(`<span class="med-chip" style="background:var(--flag-soft);color:var(--flag);">~ ${escapeHtml(c.current.name)}</span>`));
+    (diff.unchanged || []).forEach((m) => parts.push(`<span class="muted">${escapeHtml(m.name)} unchanged</span>`));
+    diffEl.innerHTML = `<strong>Changes since last visit:</strong> ${parts.join(" ") || '<span class="muted">No prior medicines</span>'}`;
+  }
+
+  if (txEl) {
+    txEl.innerHTML = (segments || [])
+      .map(
+        (s) => `
+      <div class="transcript-line" data-speaker="${escapeHtml(s.speaker)}" data-segment-id="${s.id}">
+        <span class="speaker-tag">${escapeHtml(s.speaker)}</span>
+        <span>${escapeHtml(s.text)}</span>
+      </div>`
+      )
+      .join("");
+  }
+
+  fieldsEl.innerHTML = "";
+  const addFieldCard = (title, detail, sourceIds, itemObj) => {
+    const card = document.createElement("div");
+    card.className = `review-field${itemObj?.needs_review ? " needs-review" : ""}`;
+    card.tabIndex = 0;
+    card.addEventListener("mouseenter", () => highlightSourceLines(sourceIds));
+    card.addEventListener("focus", () => highlightSourceLines(sourceIds));
+    card.addEventListener("mouseleave", () => highlightSourceLines([]));
+
+    const srcLabel = (sourceIds || []).length ? `Line #${sourceIds.join(", #")}` : "Unlinked";
+    card.innerHTML = `
+      <div class="row" style="justify-content: space-between;">
+        <strong>${escapeHtml(title)}${itemObj?.needs_review ? ' <span class="flag-label">Check this</span>' : ""}</strong>
+        <button class="source-tag" type="button">${escapeHtml(srcLabel)}</button>
+      </div>
+      <div class="muted">${escapeHtml(detail)}</div>
+    `;
+    if (itemObj?.needs_review) {
+      const ackBtn = document.createElement("button");
+      ackBtn.type = "button";
+      ackBtn.className = "btn";
+      ackBtn.style.cssText = "margin-top:8px;min-height:34px;font-size:13px;";
+      ackBtn.textContent = "Mark checked";
+      ackBtn.addEventListener("click", () => {
+        itemObj.needs_review = false;
+        renderReview(activeDraft, diff, segments);
+      });
+      card.appendChild(ackBtn);
+    }
+    fieldsEl.appendChild(card);
+  };
+
+  (draft.symptoms || []).forEach((s) =>
+    addFieldCard(s.text, s.patient_quote ? `"${s.patient_quote}"` : "Symptom", s.source_segment_ids, s)
+  );
+  (draft.medicines || []).forEach((m) =>
+    addFieldCard(
+      `${m.name} ${m.strength || ""}`.trim(),
+      [m.dose, m.frequency_text, m.food ? `${m.food} food` : null, m.duration_days ? `${m.duration_days} days` : null]
+        .filter(Boolean)
+        .join(" • ") || "Details incomplete — check transcript",
+      m.source_segment_ids,
+      m
+    )
+  );
+  if (draft.follow_up?.when_text || draft.follow_up?.date) {
+    addFieldCard("Follow-up", draft.follow_up.date || draft.follow_up.when_text, draft.follow_up.source_segment_ids, null);
+  }
+
+  updateApproveButtonState();
+}
+
+async function approveAndSend() {
+  const errEl = document.getElementById("review-error");
+  if (errEl) errEl.textContent = "";
+  if (!activeVisitId || !activeSessionToken || !activeDraft) {
+    setStep("sent");
+    return;
+  }
+  try {
+    await fetch(`/api/visits/${activeVisitId}/draft`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${activeSessionToken}`,
+      },
+      body: JSON.stringify(activeDraft),
+    });
+    const appRes = await fetch(`/api/visits/${activeVisitId}/approve`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${activeSessionToken}` },
+    });
+    const appData = await appRes.json();
+    if (!appRes.ok) {
+      if (errEl) errEl.textContent = appData.detail || "Resolve flagged items first.";
+      return;
+    }
+    setStep("sent");
+  } catch {
+    if (errEl) errEl.textContent = "Network error approving visit.";
+  }
 }
 
 document.getElementById("btn-to-consult")?.addEventListener("click", () => setStep("consult"));
@@ -540,7 +682,7 @@ document.getElementById("btn-jump-latest")?.addEventListener("click", () => {
   if (box) box.scrollTop = box.scrollHeight;
   document.getElementById("btn-jump-latest")?.classList.add("hidden");
 });
-document.getElementById("btn-approve-send")?.addEventListener("click", () => setStep("sent"));
+document.getElementById("btn-approve-send")?.addEventListener("click", approveAndSend);
 document.getElementById("btn-new-visit")?.addEventListener("click", () => {
   activeChallengeId = null;
   activeSessionToken = null;

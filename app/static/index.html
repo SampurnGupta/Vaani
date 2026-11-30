@@ -146,33 +146,28 @@
         <div id="panel-review" class="stack-md hidden">
           <div>
             <h2 class="stage-title">Review structured report</h2>
-            <p class="muted" style="margin:0;">Every field links to its transcript line. Approve before sending to the patient.</p>
+            <p class="muted" style="margin:0;">Every field links to its transcript line. Hover a field to highlight its source line.</p>
           </div>
 
-          <div class="diff-strip">
+          <div id="review-diff" class="diff-strip">
             <strong>Changes since last visit:</strong>
-            <span class="med-chip">+ Paracetamol 500 mg</span>
-            <span class="muted">Pantoprazole 40 mg unchanged</span>
+            <span class="muted">Calculating...</span>
           </div>
 
-          <div class="review-field">
-            <div class="row" style="justify-content: space-between;">
-              <strong>Paracetamol 500 mg</strong>
-              <button class="source-tag" type="button">Line #3</button>
-            </div>
-            <span class="muted">1 tablet • twice a day • after food • 3 days</span>
+          <div id="review-fields" class="stack-sm">
+            <div class="skeleton w-80"></div>
+            <div class="skeleton w-60"></div>
           </div>
 
-          <div class="review-field needs-review">
-            <div class="row" style="justify-content: space-between;">
-              <strong>Follow-up <span class="flag-label">Check this</span></strong>
-              <button class="source-tag" type="button">Line #3</button>
-            </div>
-            <span class="muted">After 3 days if fever persists</span>
-          </div>
+          <details>
+            <summary class="muted" style="cursor:pointer;">Source transcript reference</summary>
+            <div id="review-transcript" class="transcript-box" style="margin-top:8px;max-height:200px;"></div>
+          </details>
+
+          <div id="review-error" class="phone-reason"></div>
 
           <div class="row">
-            <button id="btn-approve-send" class="btn btn-primary" type="button">Approve &amp; send</button>
+            <button id="btn-approve-send" class="btn btn-primary" type="button" disabled>Approve &amp; send</button>
           </div>
         </div>
 
