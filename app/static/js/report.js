@@ -84,6 +84,7 @@ function toggleListen() {
 
   const utt = new SpeechSynthesisUtterance(buildSpeechText(currentData));
   utt.lang = lang;
+  utt.rate = 1.2;
   utt.onstart = () => {
     if (label) label.textContent = "Pause";
     if (status && !status.textContent) status.textContent = `Reading (${lang})...`;

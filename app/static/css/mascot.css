@@ -18,7 +18,7 @@
   max-width: 240px;
   padding: 8px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--line);
@@ -37,8 +37,8 @@
 
 .vaani-mascot-stage {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 80px;
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,8 +47,8 @@
 
 .vaani-mascot-btn {
   position: relative;
-  width: 62px;
-  height: 62px;
+  width: 66px;
+  height: 66px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -61,12 +61,16 @@
 }
 
 .vaani-mascot-btn:hover {
-  transform: scale(1.07);
+  transform: scale(1.09);
+}
+
+.vaani-mascot-btn:active {
+  transform: scale(0.95);
 }
 
 .vaani-mascot-ring {
   position: absolute;
-  inset: -4px;
+  inset: -5px;
   border-radius: 50%;
   border: 2px solid rgba(15, 157, 122, 0.28);
   pointer-events: none;
@@ -77,16 +81,40 @@
   animation: mascot-pulse 1.2s var(--ease) infinite;
 }
 
-.vaani-mascot-svg {
-  width: 60px;
-  height: 60px;
-  filter: drop-shadow(0 6px 14px rgba(15, 157, 122, 0.22));
+.vaani-mascot-btn[data-state="speaking"] .vaani-mascot-ring {
+  border-color: #14B88F;
+  animation: mascot-pulse 0.75s var(--ease) infinite;
 }
 
-.mascot-eye {
+.vaani-mascot-svg {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 8px 16px rgba(15, 157, 122, 0.24));
+}
+
+.mascot-eye-group {
   transform-box: fill-box;
   transform-origin: center;
-  animation: mascot-blink 4.2s ease-in-out infinite, mascot-glance 6.5s ease-in-out infinite;
+  animation: mascot-blink 4.2s ease-in-out infinite;
+}
+
+.mascot-pupil {
+  transition: transform 80ms linear;
+}
+
+.mascot-mouth-speak {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vaani-mascot-btn[data-state="speaking"] .mascot-mouth-idle {
+  opacity: 0;
+}
+
+.vaani-mascot-btn[data-state="speaking"] .mascot-mouth-speak {
+  opacity: 1;
+  animation: mascot-talk 220ms ease-in-out infinite alternate;
 }
 
 .mascot-wave {
@@ -120,10 +148,9 @@
   46%, 94% { transform: scaleY(0.12); }
 }
 
-@keyframes mascot-glance {
-  0%, 60%, 100% { translate: 0px 0px; }
-  70% { translate: -1.8px -0.5px; }
-  82% { translate: 1.8px 0.5px; }
+@keyframes mascot-talk {
+  from { transform: scaleY(0.5); }
+  to { transform: scaleY(1.25); }
 }
 
 @keyframes mascot-breathe {
@@ -133,7 +160,7 @@
 
 @keyframes mascot-pulse {
   0% { transform: scale(1); opacity: 0.9; }
-  100% { transform: scale(1.32); opacity: 0; }
+  100% { transform: scale(1.36); opacity: 0; }
 }
 
 @media (max-width: 600px) {
@@ -150,9 +177,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vaani-mascot-stage,
-  .mascot-eye,
+  .mascot-eye-group,
   .mascot-wave,
-  .vaani-mascot-ring {
+  .vaani-mascot-ring,
+  .mascot-mouth-speak {
     animation: none !important;
   }
 }

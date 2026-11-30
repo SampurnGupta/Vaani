@@ -21,9 +21,14 @@ function createMascotDock() {
           </defs>
           <circle class="mascot-wave" cx="32" cy="32" r="28" fill="url(#vaaniOrbGrad)"/>
           <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
-          <ellipse class="mascot-eye" cx="24" cy="27" rx="3" ry="3.8" fill="#FFFFFF"/>
-          <ellipse class="mascot-eye" cx="40" cy="27" rx="3" ry="3.8" fill="#FFFFFF"/>
-          <path d="M24 38 Q32 43 40 38" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <g class="mascot-eye-group">
+            <ellipse cx="23.5" cy="26.5" rx="4.2" ry="4.8" fill="#FFFFFF"/>
+            <ellipse cx="40.5" cy="26.5" rx="4.2" ry="4.8" fill="#FFFFFF"/>
+            <circle class="mascot-pupil" cx="23.5" cy="26.5" r="2.1" fill="#06483A"/>
+            <circle class="mascot-pupil" cx="40.5" cy="26.5" r="2.1" fill="#06483A"/>
+          </g>
+          <path class="mascot-mouth-idle" d="M24 38 Q32 43 40 38" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse class="mascot-mouth-speak" cx="32" cy="39" rx="5.5" ry="3.5" fill="#FFFFFF"/>
         </svg>
         <span class="vaani-shortcut-tag">Vaani</span>
       </button>
@@ -58,6 +63,13 @@ export function vaaniSpeak(text) {
   window.speechSynthesis.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang = "en-IN";
+  utt.rate = 1.22;
+  utt.onstart = () => {
+    if (mascotBtn) mascotBtn.dataset.state = "speaking";
+  };
+  utt.onend = () => {
+    if (mascotBtn) mascotBtn.dataset.state = listening ? "listening" : "idle";
+  };
   window.speechSynthesis.speak(utt);
 }
 
@@ -282,7 +294,24 @@ mascotBtn?.addEventListener("click", () => {
   startWakeWordListener();
 });
 mascotBtn?.addEventListener("mouseenter", () => {
-  if (!listening) showPill("Say 'Vaani' or press Ctrl+M");
+  if (!listening) showPill("Say 'Vaani' or click to speak (Ctrl+M)");
+});
+
+// Interactive cursor eye-tracking for Vaani mascot
+document.addEventListener("pointermove", (e) => {
+  if (!mascotBtn || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = mascotBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = Math.max(-1.8, Math.min(1.8, (e.clientX - cx) / 140));
+  const dy = Math.max(-1.8, Math.min(1.8, (e.clientY - cy) / 140));
+  mascotBtn.querySelectorAll(".mascot-pupil").forEach((p) => {
+    p.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+  });
+});
+
+mascotBtn?.addEventListener("dblclick", () => {
+  vaaniSpeak("Hi Doctor, I am Vaani. I am ready whenever you are.");
 });
 
 document.addEventListener("keydown", (e) => {

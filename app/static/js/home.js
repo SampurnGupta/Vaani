@@ -35,6 +35,7 @@ function launchConsoleWithFlow(e) {
       "Hi Doctor, how are you? I'm ready to start with the consultation whenever you are."
     );
     utt.lang = "en-IN";
+    utt.rate = 1.22;
     window.speechSynthesis.speak(utt);
   }
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

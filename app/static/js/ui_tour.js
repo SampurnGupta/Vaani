@@ -56,6 +56,7 @@ function speakDemoSchedule() {
     "Morning: Pantoprazole 40 milligrams before food. Night: Paracetamol 500 milligrams after food. Drink plenty of warm water and rest."
   );
   utt.lang = "en-IN";
+  utt.rate = 1.22;
   utt.onstart = () => {
     if (label) label.textContent = "Stop listening";
     if (status) status.textContent = "Reading sample schedule aloud...";
