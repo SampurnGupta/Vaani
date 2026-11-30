@@ -6,11 +6,21 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 Mode = Literal["live", "demo"]
 
 DEFAULT_LANGUAGES = [
     {"code": "en-IN", "label": "English"},
     {"code": "hi-IN", "label": "हिन्दी (Hindi)"},
+]
+
+SARVAM_EXTRA_LANGUAGES = [
+    {"code": "ta-IN", "label": "தமிழ் (Tamil)"},
+    {"code": "te-IN", "label": "తెలుగు (Telugu)"},
+    {"code": "bn-IN", "label": "বাংলা (Bengali)"},
 ]
 
 
@@ -67,8 +77,12 @@ class Settings:
 def load_settings() -> Settings:
     """Load settings from current environment variables."""
     demo_forced = _env_bool("DEMO_MODE", False)
-    stt_provider = os.getenv("STT_PROVIDER", "").strip()
-    stt_api_key = os.getenv("STT_API_KEY", "").strip()
+    stt_provider = os.getenv("STT_PROVIDER", "").strip().lower()
+    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
+    stt_api_key = os.getenv("STT_API_KEY", "").strip() or sarvam_key
+    if stt_api_key and not stt_provider and sarvam_key:
+        stt_provider = "sarvam"
+
     llm_provider = os.getenv("LLM_PROVIDER", "").strip()
     llm_api_key = os.getenv("LLM_API_KEY", "").strip()
     llm_model = os.getenv("LLM_MODEL", "").strip()
@@ -88,12 +102,16 @@ def load_settings() -> Settings:
         )
         modes = ProviderModes(stt=stt_mode, llm=llm_mode, otp=otp_m, messaging=msg_mode)
 
+    languages = list(DEFAULT_LANGUAGES)
+    if modes.stt == "live" and stt_provider in ("sarvam", ""):
+        languages.extend(SARVAM_EXTRA_LANGUAGES)
+
     port_raw = os.getenv("PORT", "3000").strip() or "3000"
     return Settings(
         port=int(port_raw),
         app_base_url=os.getenv("APP_BASE_URL", "http://localhost:3000").rstrip("/"),
         demo_mode_forced=demo_forced,
-        stt_provider=stt_provider,
+        stt_provider=stt_provider or "sarvam",
         stt_api_key=stt_api_key,
         llm_provider=llm_provider,
         llm_api_key=llm_api_key,
@@ -104,5 +122,5 @@ def load_settings() -> Settings:
         otp_mode=otp_mode,
         database_path=os.getenv("DATABASE_PATH", "./data/vaani.db"),
         modes=modes,
-        languages=list(DEFAULT_LANGUAGES),
+        languages=languages,
     )

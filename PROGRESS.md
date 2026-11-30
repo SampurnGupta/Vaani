@@ -1,22 +1,22 @@
 # PROGRESS
 
-## Current phase: 2: Design system and static UI states (awaiting Gate 2 user review of /ui)
+## Current phase: 3: Voice input layer (complete) -> Next: Phase 4
 
 ## Task log
-- [x] 0.1-0.6 Phase 0 + Gate 0 Docker verification : evidence: `docker compose up --build -d` -> `/api/health` + `/` verified.
-- [x] Sarvam STT live check : evidence: `scripts/sarvam_stt_smoke.py` with updated `.env` key returned `request_id='20261130_3b3eb732-b42e-4d82-b359-494fb8b68fed'` (`saaras:v4`).
-- [x] 1.1-1.5 Phase 1 + Gate 1 : evidence: `37 passed`, fresh Docker container auto-seeded + `/api/patients/lookup` verified.
-- [x] 2.1 tokens.css, base.css, self-hosted fonts, SVG sprite : evidence: `app/static/css/{tokens,base,components}.css`, 6 `.woff2` fonts in `app/static/fonts/`, `app/static/icons/sprite.svg`.
-- [x] 2.2-2.3 Signature components + `/ui` gallery : evidence: `app/static/ui.html` served at `/ui`, `test_ui_gallery_serves_all_components` passed.
-- [x] 2.4 4-state app shell + History tab : evidence: `app/static/index.html`, `app/static/js/app.js`; `.\.venv\Scripts\pytest.exe -q` -> `41 passed`, zero third-party URLs in static assets.
+- [x] Gate 2 UI enhancements : evidence: added subtle glassmorphism (`backdrop-filter: blur(12px)`), universal homepage (`app/static/home.html`) with Doctor & Patient pain points, dummy Doctor Login/Sign up modal, and Wispr-Flow-style voice-to-text transition into `/console`; tagged `gate-2` (`79b3d35`).
+- [x] 3.1 Browser mic capture : evidence: `app/static/js/mic.js` (`MediaRecorder` + `AnalyserNode` level metering, mic-blocked fallback).
+- [x] 3.2 Sarvam STT provider spike + adapter : evidence: `docs/stt-notes.md`, `app/providers/stt/live.py` (`saaras:v4`, `mode="codemix"`, in-memory `io.BytesIO` only — zero audio persisted to disk), `app/routes/stt.py` (`POST /api/stt/chunk`).
+- [x] 3.3 Demo STT progressive playback : evidence: `data/demo_transcripts/{en_fever,hi_acidity}.json`, `GET /api/stt/sample`, progressive UI playback in `app/static/js/app.js`.
+- [x] 3.4 Spoken phone field wiring : evidence: `POST /api/phone/parse` single source of truth via `services/phone.py`, 120ms digit drop-in in `app/static/js/app.js`.
+- [x] 3.5 Quota/error fallback : evidence: `test_stt_chunk_provider_error_returns_friendly_fallback` (401/429) returns `fallback_available: true` + UI "Use sample consultation" banner; `.\.venv\Scripts\pytest.exe -q` -> `46 passed`.
 
 ## Decisions
-- 2026-11-30 Stack: Python 3.12 (Docker) + FastAPI + uvicorn + pydantic v2 + httpx + stdlib sqlite3 + vanilla ES modules (no bundler).
-- 2026-11-30 Self-hosted `Inter`, `Newsreader`, and `Noto Sans Devanagari` `.woff2` files in `app/static/fonts/` with `unicode-range` for Devanagari so there are zero third-party browser requests.
+- 2026-11-30 Added `python-multipart>=0.0.12` to `requirements.txt` for FastAPI `UploadFile`/`Form` on `POST /api/stt/chunk`.
+- 2026-11-30 User-requested UI exception: added subtle glassmorphism on `.card` and a voice-to-text flowing transition from `/` to `/console` while preserving `--bg: #FBFAF7` and `--accent: #0F9D7A`.
+- 2026-11-30 Enabled Tamil, Telugu, and Bengali in `app/config.py` when Sarvam live STT is active (per `docs/stt-notes.md`).
 
 ## Blockers / questions for the user
-- Gate 2: Please review `/ui` (and `/` at 1366x768 & 390x844) and confirm approval to proceed to Phase 3.
-- Still need your preferred LLM provider/model before Phase 5/7.
+- Still need your preferred LLM provider/model (e.g. Gemini, Groq, OpenAI, or Sarvam Chat) before Phase 5/7.
 
 ## Ideas (not built)
 

@@ -12,6 +12,7 @@ def test_default_modes_are_all_demo(monkeypatch) -> None:
     for var in (
         "DEMO_MODE",
         "STT_API_KEY",
+        "SARVAM_API_KEY",
         "LLM_API_KEY",
         "TWILIO_ACCOUNT_SID",
         "TWILIO_AUTH_TOKEN",
@@ -66,6 +67,7 @@ def test_demo_mode_flag_overrides_keys(monkeypatch) -> None:
 
 def test_health_and_config_endpoints(monkeypatch) -> None:
     monkeypatch.delenv("STT_API_KEY", raising=False)
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     monkeypatch.delenv("DEMO_MODE", raising=False)
 

@@ -1,0 +1,53 @@
+{
+  "id": "hi_acidity",
+  "title": "Hinglish — Acidity & Recurring Fever (Synthetic)",
+  "language": "hi-IN",
+  "phone_spoken": "nau aath saat chhe paanch char teen do ek shunya",
+  "segments": [
+    {"id": 1, "speaker": "doctor", "text": "Namaste Aarav ji, aaj kya dikkat hai?", "lang": "hi-IN", "t_start": 0.0, "t_end": 2.4},
+    {"id": 2, "speaker": "patient", "text": "मुझे तीन दिन से बुखार है और पेट में जलन भी हो रही है।", "lang": "hi-IN", "t_start": 2.5, "t_end": 6.2},
+    {"id": 3, "speaker": "doctor", "text": "Subah khaali pet Pantoprazole 40 mg ek goli lena hai, 10 din ke liye.", "lang": "hi-IN", "t_start": 6.3, "t_end": 11.0},
+    {"id": 4, "speaker": "doctor", "text": "Aur bukhar ke liye Dolo 650 mg khaane ke baad lena, jab zaroorat ho.", "lang": "hi-IN", "t_start": 11.1, "t_end": 15.8},
+    {"id": 5, "speaker": "doctor", "text": "Teekha aur tala hua khana avoid karein. Paanch din baad dikhayein.", "lang": "hi-IN", "t_start": 15.9, "t_end": 20.4}
+  ],
+  "extraction": {
+    "language": "hi-IN",
+    "symptoms": [
+      {"text": "fever for 3 days and stomach burning", "patient_quote": "मुझे तीन दिन से बुखार है और पेट में जलन भी हो रही है।", "duration": "3 days", "source_segment_ids": [2], "needs_review": false}
+    ],
+    "diagnosis_stated": null,
+    "medicines": [
+      {
+        "name": "Pantoprazole",
+        "strength": "40 mg",
+        "dose": "1 tablet",
+        "schedule": {"morning": true, "afternoon": false, "night": false},
+        "food": "before",
+        "frequency_text": "once daily in the morning",
+        "duration_days": 10,
+        "extra_instructions": null,
+        "source_segment_ids": [3],
+        "needs_review": false,
+        "name_matched_in_list": true
+      },
+      {
+        "name": "Dolo",
+        "strength": "650 mg",
+        "dose": "1 tablet",
+        "schedule": {"morning": false, "afternoon": false, "night": false},
+        "food": "after",
+        "frequency_text": "as needed for fever",
+        "duration_days": null,
+        "extra_instructions": "Take when fever rises",
+        "source_segment_ids": [4],
+        "needs_review": true,
+        "name_matched_in_list": true
+      }
+    ],
+    "precautions": [
+      {"text": "Avoid spicy and oily food", "source_segment_ids": [5]}
+    ],
+    "tests_advised": [],
+    "follow_up": {"when_text": "after 5 days", "date": null, "source_segment_ids": [5]}
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "en_fever",
+  "title": "English — Viral Fever & Cough (Synthetic)",
+  "language": "en-IN",
+  "phone_spoken": "nine eight seven six five four three two one zero",
+  "segments": [
+    {"id": 1, "speaker": "doctor", "text": "Good morning, what brings you in today?", "lang": "en-IN", "t_start": 0.0, "t_end": 2.4},
+    {"id": 2, "speaker": "patient", "text": "I have had fever and body ache for three days.", "lang": "en-IN", "t_start": 2.5, "t_end": 5.6},
+    {"id": 3, "speaker": "doctor", "text": "Any cough or throat pain?", "lang": "en-IN", "t_start": 5.7, "t_end": 7.5},
+    {"id": 4, "speaker": "patient", "text": "Mild dry cough at night, no breathing difficulty.", "lang": "en-IN", "t_start": 7.6, "t_end": 10.8},
+    {"id": 5, "speaker": "doctor", "text": "This looks like a viral fever. Take Paracetamol 500 mg, one tablet morning and night after food for 3 days.", "lang": "en-IN", "t_start": 10.9, "t_end": 16.5},
+    {"id": 6, "speaker": "doctor", "text": "Drink plenty of warm water and rest. Come back after 5 days if fever continues.", "lang": "en-IN", "t_start": 16.6, "t_end": 21.2}
+  ],
+  "extraction": {
+    "language": "en-IN",
+    "symptoms": [
+      {"text": "fever and body ache for 3 days", "patient_quote": "I have had fever and body ache for three days.", "duration": "3 days", "source_segment_ids": [2], "needs_review": false},
+      {"text": "mild dry cough at night", "patient_quote": "Mild dry cough at night, no breathing difficulty.", "duration": null, "source_segment_ids": [4], "needs_review": false}
+    ],
+    "diagnosis_stated": "viral fever",
+    "medicines": [
+      {
+        "name": "Paracetamol",
+        "strength": "500 mg",
+        "dose": "1 tablet",
+        "schedule": {"morning": true, "afternoon": false, "night": true},
+        "food": "after",
+        "frequency_text": "twice a day",
+        "duration_days": 3,
+        "extra_instructions": null,
+        "source_segment_ids": [5],
+        "needs_review": false,
+        "name_matched_in_list": true
+      }
+    ],
+    "precautions": [
+      {"text": "Drink plenty of warm water and rest", "source_segment_ids": [6]}
+    ],
+    "tests_advised": [],
+    "follow_up": {"when_text": "after 5 days if fever continues", "date": null, "source_segment_ids": [6]}
+  }
+}

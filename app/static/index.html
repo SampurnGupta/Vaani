@@ -72,6 +72,11 @@
             <span id="phone-reason" class="phone-reason"></span>
           </div>
 
+          <div id="stt-banner" class="notice-item hidden" role="alert" style="background:var(--flag-soft);border-color:rgba(183,121,31,0.35);color:var(--ink);">
+            <span id="stt-banner-msg"></span>
+            <button id="btn-use-sample" class="btn" type="button" style="margin-left:8px;min-height:34px;padding:0 12px;font-size:13px;">Use sample consultation</button>
+          </div>
+
           <div class="row">
             <button id="btn-lookup" class="btn btn-primary" type="button">Look up &amp; send OTP</button>
             <button id="btn-to-consult" class="btn" type="button">Preview Consult &rarr;</button>
@@ -93,7 +98,7 @@
             </div>
           </div>
 
-          <div class="transcript-box" aria-live="polite">
+          <div id="transcript-box" class="transcript-box" aria-live="polite">
             <div class="transcript-line" data-speaker="doctor">
               <span class="speaker-tag">Doctor</span>
               <span>Namaste Aarav ji, kya takleef hai?</span>

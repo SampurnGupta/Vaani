@@ -1,6 +1,13 @@
+import { MicCapture } from "/static/js/mic.js";
+
 const STEPS = ["start", "consult", "review", "sent"];
+let currentStep = "start";
+let runtimeConfig = { demo_mode: true, modes: { stt: "demo" } };
+let isListening = false;
+let demoTimers = [];
 
 function setStep(stepName) {
+  currentStep = stepName;
   for (const s of STEPS) {
     const panel = document.getElementById(`panel-${s}`);
     if (panel) panel.classList.toggle("hidden", s !== stepName);
@@ -17,6 +24,11 @@ function setTab(tabName) {
   document.getElementById("visit-stepper")?.classList.toggle("hidden", !isVisit);
   document.getElementById("visit-view")?.classList.toggle("hidden", !isVisit);
   document.getElementById("history-view")?.classList.toggle("hidden", isVisit);
+}
+
+function formatFiveFive(digits) {
+  const d = digits.slice(0, 10);
+  return d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d;
 }
 
 function validatePhoneInput() {
@@ -36,6 +48,182 @@ function validatePhoneInput() {
     : "";
 }
 
+async function fillPhoneFromSpoken(text) {
+  const input = document.getElementById("phone-input");
+  if (!input) return;
+
+  try {
+    const res = await fetch("/api/phone/parse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) return;
+    const parsed = await res.json();
+    const digits = (parsed.raw_digits || "").slice(-10);
+    if (!digits) return;
+
+    input.value = "";
+    for (let i = 0; i < digits.length; i++) {
+      const t = setTimeout(() => {
+        input.value = formatFiveFive(digits.slice(0, i + 1));
+        validatePhoneInput();
+      }, i * 120);
+      demoTimers.push(t);
+    }
+  } catch {
+    // ignore parse failure
+  }
+}
+
+function showSttError(message) {
+  const banner = document.getElementById("stt-banner");
+  const msg = document.getElementById("stt-banner-msg");
+  if (banner && msg) {
+    msg.textContent = message;
+    banner.classList.remove("hidden");
+  }
+  setOrbState("error", "Mic / STT fallback");
+}
+
+function hideSttError() {
+  document.getElementById("stt-banner")?.classList.add("hidden");
+}
+
+function setOrbState(state, labelText) {
+  for (const id of ["orb-start", "orb-consult"]) {
+    const orb = document.getElementById(id);
+    if (!orb) continue;
+    orb.dataset.state = state;
+    const label = orb.parentElement?.querySelector(".orb-label");
+    if (label && labelText) label.textContent = labelText;
+  }
+}
+
+function appendTranscriptLine(seg) {
+  const box = document.getElementById("transcript-box");
+  if (!box) return;
+  const line = document.createElement("div");
+  line.className = "transcript-line";
+  line.dataset.speaker = seg.speaker || "unknown";
+  const tag = document.createElement("span");
+  tag.className = "speaker-tag";
+  tag.textContent = seg.speaker === "patient" ? "Patient" : seg.speaker === "doctor" ? "Doctor" : "Speaker";
+  const body = document.createElement("span");
+  body.textContent = seg.text;
+  line.appendChild(tag);
+  line.appendChild(body);
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearDemoTimers() {
+  for (const t of demoTimers) clearTimeout(t);
+  demoTimers = [];
+}
+
+async function runSamplePlayback() {
+  clearDemoTimers();
+  hideSttError();
+  const lang = document.getElementById("lang-select")?.value || "en-IN";
+  const res = await fetch(`/api/stt/sample?lang=${encodeURIComponent(lang)}`);
+  if (!res.ok) return;
+  const sample = await res.json();
+
+  setOrbState("listening", "Playing sample...");
+  if (currentStep === "start") {
+    await fillPhoneFromSpoken(sample.phone_spoken || "9876543210");
+  }
+
+  const box = document.getElementById("transcript-box");
+  if (box && currentStep === "consult") {
+    box.innerHTML = "";
+    const segs = sample.segments || [];
+    segs.forEach((seg, idx) => {
+      const t = setTimeout(() => {
+        appendTranscriptLine(seg);
+        if (idx === segs.length - 1) {
+          isListening = false;
+          setOrbState("idle", "Space to speak");
+        }
+      }, (idx + 1) * 700);
+      demoTimers.push(t);
+    });
+  } else {
+    const t = setTimeout(() => {
+      isListening = false;
+      setOrbState("idle", "Space to speak");
+    }, 1400);
+    demoTimers.push(t);
+  }
+}
+
+const mic = new MicCapture({
+  onLevel: (lvl) => {
+    const orb = document.getElementById(currentStep === "consult" ? "orb-consult" : "orb-start");
+    if (orb && isListening) {
+      const scale = 1 + Math.min(0.12, lvl * 0.35);
+      orb.style.transform = `scale(${scale.toFixed(3)})`;
+    }
+  },
+  onChunk: async (blob) => {
+    const lang = document.getElementById("lang-select")?.value || "en-IN";
+    const fd = new FormData();
+    fd.append("audio", blob, "chunk.webm");
+    fd.append("lang", lang);
+    try {
+      const res = await fetch("/api/stt/chunk", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        stopListening();
+        showSttError(data.error || "STT unavailable. Use sample consultation.");
+        return;
+      }
+      for (const ev of data.events || []) {
+        if (currentStep === "start" && ev.text) {
+          await fillPhoneFromSpoken(ev.text);
+        } else if (currentStep === "consult" && ev.text) {
+          appendTranscriptLine(ev);
+        }
+      }
+    } catch {
+      stopListening();
+      showSttError("Network error reaching STT. Use sample consultation.");
+    }
+  },
+  onError: (msg) => {
+    isListening = false;
+    showSttError(msg);
+  },
+});
+
+function stopListening() {
+  isListening = false;
+  clearDemoTimers();
+  mic.stop();
+  for (const id of ["orb-start", "orb-consult"]) {
+    const orb = document.getElementById(id);
+    if (orb) orb.style.transform = "";
+  }
+  setOrbState("idle", "Space to speak");
+}
+
+async function toggleListening() {
+  if (isListening) {
+    stopListening();
+    return;
+  }
+  isListening = true;
+  hideSttError();
+  if (runtimeConfig.modes?.stt === "demo") {
+    await runSamplePlayback();
+  } else {
+    setOrbState("listening", "Listening...");
+    const ok = await mic.start();
+    if (!ok) isListening = false;
+  }
+}
+
 async function loadConfig() {
   const badge = document.getElementById("mode-badge");
   const noticeList = document.getElementById("notice-list");
@@ -44,16 +232,16 @@ async function loadConfig() {
   try {
     const res = await fetch("/api/config");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const cfg = await res.json();
+    runtimeConfig = await res.json();
 
     if (badge) {
-      badge.textContent = cfg.demo_mode ? "Demo mode" : "Live";
-      badge.classList.toggle("is-live", !cfg.demo_mode);
+      badge.textContent = runtimeConfig.demo_mode ? "Demo mode" : "Live";
+      badge.classList.toggle("is-live", !runtimeConfig.demo_mode);
     }
 
-    if (langSelect && Array.isArray(cfg.languages)) {
+    if (langSelect && Array.isArray(runtimeConfig.languages)) {
       langSelect.innerHTML = "";
-      for (const lang of cfg.languages) {
+      for (const lang of runtimeConfig.languages) {
         const opt = document.createElement("option");
         opt.value = lang.code;
         opt.textContent = lang.label;
@@ -62,7 +250,7 @@ async function loadConfig() {
     }
 
     if (noticeList) {
-      const entries = Object.values(cfg.notices || {});
+      const entries = Object.values(runtimeConfig.notices || {});
       noticeList.innerHTML = "";
       for (const msg of entries.length ? entries : ["All configured providers active."]) {
         const li = document.createElement("li");
@@ -82,10 +270,27 @@ document.querySelectorAll(".step-pill").forEach((pill) => {
   pill.addEventListener("click", () => setStep(pill.dataset.step));
 });
 document.getElementById("btn-to-consult")?.addEventListener("click", () => setStep("consult"));
-document.getElementById("btn-end-visit")?.addEventListener("click", () => setStep("review"));
+document.getElementById("btn-end-visit")?.addEventListener("click", () => {
+  stopListening();
+  setStep("review");
+});
 document.getElementById("btn-approve-send")?.addEventListener("click", () => setStep("sent"));
 document.getElementById("btn-new-visit")?.addEventListener("click", () => setStep("start"));
 document.getElementById("phone-input")?.addEventListener("input", validatePhoneInput);
+document.getElementById("orb-start")?.addEventListener("click", toggleListening);
+document.getElementById("orb-consult")?.addEventListener("click", toggleListening);
+document.getElementById("btn-use-sample")?.addEventListener("click", async () => {
+  isListening = true;
+  await runSamplePlayback();
+});
+
+document.addEventListener("keydown", (e) => {
+  const tag = document.activeElement?.tagName;
+  if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT" && tag !== "BUTTON") {
+    e.preventDefault();
+    toggleListening();
+  }
+});
 
 validatePhoneInput();
 loadConfig();
