@@ -38,7 +38,7 @@ def test_homepage_and_console_routes() -> None:
 
     console = client.get("/console")
     assert console.status_code == 200
-    for panel_id in ("panel-start", "panel-consult", "panel-review", "panel-sent", "history-view", "btn-home"):
+    for panel_id in ("panel-start", "panel-consult", "panel-review", "panel-sent", "history-view", 'href="/"'):
         assert panel_id in console.text
 
 
