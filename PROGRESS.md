@@ -1,23 +1,22 @@
 # PROGRESS
 
-## Current phase: 1: Data layer, seed, phone logic (complete) -> Next: Phase 2
+## Current phase: 2: Design system and static UI states (awaiting Gate 2 user review of /ui)
 
 ## Task log
-- [x] 0.1-0.6 Phase 0 + Gate 0 Docker verification : evidence: `docker compose up --build -d` -> `/api/health` returned `{"status":"ok","service":"vaani","modes":{"stt":"demo","llm":"demo","otp":"demo","messaging":"demo"}}`; `/` returned `Demo mode` badge.
-- [x] Sarvam STT setup : evidence: `sarvamai-0.1.50` installed and added to `requirements.txt`; `.env` created with `SARVAM_API_KEY=dummy` (gitignored); `scripts/sarvam_stt_smoke.py` reached `api.sarvam.ai` (`saaras:v4`) and returned HTTP 403 `invalid_api_key_error` for dummy key.
-- [x] 1.1 schema.sql and db.py : evidence: `app/schema.sql`, `app/db.py` implementing clinics, patients, otp_challenges, sessions, visits, brief_cache.
-- [x] 1.2 services/phone.py : evidence: `app/services/phone.py` normalizing +91 numbers and parsing English/Hindi Roman/Devanagari/double/triple spoken digits (`29` parametrized cases in `tests/test_phase1.py` passed).
-- [x] 1.3 seed.py : evidence: `app/seed.py` (idempotent; runs on app startup if DB empty; `test_seed_is_idempotent` passed).
-- [x] 1.4 medicines.json + services/medicine_check.py : evidence: `data/medicines.json` ("starter list, unverified") and `app/services/medicine_check.py` (`test_medicine_check_flags_and_suggestions` passed).
-- [x] 1.5 POST /api/patients/lookup : evidence: `app/routes/patients.py` returning `{exists, normalized_phone, name}` only (`test_patient_lookup_returns_name_only_no_history` passed; `37 passed` in `.\.venv\Scripts\pytest.exe -q`).
+- [x] 0.1-0.6 Phase 0 + Gate 0 Docker verification : evidence: `docker compose up --build -d` -> `/api/health` + `/` verified.
+- [x] Sarvam STT live check : evidence: `scripts/sarvam_stt_smoke.py` with updated `.env` key returned `request_id='20261130_3b3eb732-b42e-4d82-b359-494fb8b68fed'` (`saaras:v4`).
+- [x] 1.1-1.5 Phase 1 + Gate 1 : evidence: `37 passed`, fresh Docker container auto-seeded + `/api/patients/lookup` verified.
+- [x] 2.1 tokens.css, base.css, self-hosted fonts, SVG sprite : evidence: `app/static/css/{tokens,base,components}.css`, 6 `.woff2` fonts in `app/static/fonts/`, `app/static/icons/sprite.svg`.
+- [x] 2.2-2.3 Signature components + `/ui` gallery : evidence: `app/static/ui.html` served at `/ui`, `test_ui_gallery_serves_all_components` passed.
+- [x] 2.4 4-state app shell + History tab : evidence: `app/static/index.html`, `app/static/js/app.js`; `.\.venv\Scripts\pytest.exe -q` -> `41 passed`, zero third-party URLs in static assets.
 
 ## Decisions
-- 2026-11-30 Stack: Python 3.12 (Docker) + FastAPI + uvicorn + pydantic v2 + httpx + stdlib sqlite3 + vanilla ES modules (no bundler). Confirmed per AGENTS.md and PLAN.md.
-- 2026-11-30 Added `pyproject.toml` with `pythonpath = ["."]` so `pytest -q` resolves `app.*` imports cleanly.
-- 2026-11-30 Added `sarvamai>=0.1.0` to `requirements.txt` for Sarvam AI STT (`saaras:v4`), chosen by user.
+- 2026-11-30 Stack: Python 3.12 (Docker) + FastAPI + uvicorn + pydantic v2 + httpx + stdlib sqlite3 + vanilla ES modules (no bundler).
+- 2026-11-30 Self-hosted `Inter`, `Newsreader`, and `Noto Sans Devanagari` `.woff2` files in `app/static/fonts/` with `unicode-range` for Devanagari so there are zero third-party browser requests.
 
 ## Blockers / questions for the user
-- None for Phase 2. Still need user's choice of LLM provider/model before Phase 5/7 (or we can use Sarvam/OpenAI/Gemini depending on user's key).
+- Gate 2: Please review `/ui` (and `/` at 1366x768 & 390x844) and confirm approval to proceed to Phase 3.
+- Still need your preferred LLM provider/model before Phase 5/7.
 
 ## Ideas (not built)
 

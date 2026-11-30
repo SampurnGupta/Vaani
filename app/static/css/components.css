@@ -1,0 +1,524 @@
+/* 1. Mic orb (96px circle: idle, listening, thinking, error) */
+.orb-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mic-orb {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  transition: border-color var(--t) var(--ease), background var(--t) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.mic-orb::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+  transition: transform var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+}
+
+.mic-orb[data-state="idle"]:hover {
+  border-color: var(--accent);
+}
+
+.mic-orb[data-state="listening"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.mic-orb[data-state="listening"]::after {
+  border-color: rgba(15, 157, 122, 0.35);
+  animation: orb-breathe 1.6s var(--ease) infinite;
+}
+
+.mic-orb[data-state="thinking"] {
+  border-color: var(--accent);
+}
+
+.mic-orb[data-state="thinking"]::after {
+  border-top-color: var(--accent);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  animation: orb-spin 1.1s linear infinite;
+}
+
+.mic-orb[data-state="error"] {
+  border-color: var(--flag);
+  background: var(--flag-soft);
+  color: var(--flag);
+}
+
+.orb-label {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 0.25; }
+}
+
+@keyframes orb-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 2. Phone field (5-5 grouped, tabular numerals, valid tick, invalid shake) */
+.phone-field-wrap {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.phone-input-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.phone-input-box:focus-within {
+  border-color: var(--accent);
+}
+
+.phone-input-box.is-valid {
+  border-color: var(--accent);
+}
+
+.phone-input-box.is-invalid {
+  border-color: var(--error);
+  animation: field-shake 220ms var(--ease);
+}
+
+.phone-prefix {
+  color: var(--ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  min-width: 0;
+}
+
+.phone-input:focus {
+  outline: none;
+}
+
+.phone-status-icon {
+  color: var(--accent);
+  display: inline-flex;
+}
+
+.phone-reason {
+  font-size: 14px;
+  color: var(--error);
+  min-height: 20px;
+}
+
+@keyframes field-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* 3. Simulated patient phone (OTP & WhatsApp preview frame) */
+.patient-phone {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-l);
+  padding: var(--space-4);
+  background: var(--bg);
+  max-width: 320px;
+}
+
+.patient-phone-bar {
+  width: 48px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 0 auto var(--space-3) auto;
+}
+
+.patient-sms {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  font-size: 14px;
+  animation: sms-slide var(--t) var(--ease);
+}
+
+.patient-sms-code {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+  margin-top: var(--space-1);
+}
+
+@keyframes sms-slide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 4. Command chips */
+.command-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cmd-chip {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.cmd-chip.is-recognised {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* 5. Live transcript (no bubbles, thin speaker marker) */
+.transcript-box {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  padding: var(--space-4);
+  max-height: 360px;
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.transcript-line {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--ink);
+  border-radius: 2px;
+  transition: background var(--t-fast) var(--ease);
+}
+
+.transcript-line[data-speaker="patient"] {
+  border-left-color: var(--accent);
+}
+
+.transcript-line.is-highlighted {
+  background: var(--accent-soft);
+}
+
+.speaker-tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 2px;
+}
+
+.transcript-line[data-speaker="patient"] .speaker-tag {
+  color: var(--accent-ink);
+}
+
+.jump-latest {
+  position: sticky;
+  bottom: var(--space-2);
+  justify-self: end;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+/* 6. Pre-visit brief & timeline */
+.story-card {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 0;
+}
+
+.date-chip {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  vertical-align: middle;
+}
+
+.facts-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.fact-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: var(--space-3);
+}
+
+.fact-label {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.fact-val {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.timeline {
+  position: relative;
+  padding-left: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--line);
+}
+
+.timeline-node {
+  position: relative;
+}
+
+.timeline-node::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-6) + 2px);
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+}
+
+.patient-quote {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  font-family: var(--font-serif);
+  font-style: normal;
+}
+
+.med-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 7. Report assembly (Review) */
+.review-field {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: var(--space-3);
+  background: var(--surface);
+  transition: border-color var(--t-fast) var(--ease);
+}
+
+.review-field:hover,
+.review-field:focus-within {
+  border-color: var(--accent);
+}
+
+.review-field.needs-review {
+  background: var(--flag-soft);
+  border-color: rgba(183, 121, 31, 0.4);
+}
+
+.flag-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--flag);
+  margin-left: var(--space-2);
+}
+
+.source-tag {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.diff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+
+/* 8. Schedule strip (3 columns: Morning / Afternoon / Night) */
+.schedule-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.schedule-col {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  padding: var(--space-3);
+  background: var(--bg);
+}
+
+.schedule-col h4 {
+  margin: 0 0 var(--space-2) 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.schedule-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  margin-bottom: var(--space-2);
+}
+
+/* 9. WhatsApp preview */
+.wa-bubble {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  font-size: 14px;
+}
+
+.wa-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--accent-ink);
+  font-weight: 500;
+  margin-top: var(--space-2);
+}
+
+/* 10. Listen pill */
+.listen-pill {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 11. Skeletons */
+.skeleton {
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.4s ease infinite;
+}
+
+.skeleton.w-60 { width: 60%; }
+.skeleton.w-80 { width: 80%; }
+.skeleton.h-44 { height: 44px; }
+
+@keyframes skel-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (max-width: 900px) {
+  .facts-row,
+  .schedule-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .transcript-line {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}

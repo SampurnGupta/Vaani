@@ -6,6 +6,7 @@
   <title>Vaani — Consultation Memory</title>
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
 </head>
 <body>
   <div class="shell">
@@ -14,27 +15,216 @@
         <h1 class="brand-name">Vaani</h1>
         <span class="brand-tag">Consultation memory for clinics</span>
       </div>
-      <div class="topbar-right">
+      <div class="topbar-controls">
+        <nav class="nav-tabs" role="tablist" aria-label="Workspace views">
+          <button id="tab-visit" class="nav-tab" role="tab" aria-selected="true" type="button">Visit</button>
+          <button id="tab-history" class="nav-tab" role="tab" aria-selected="false" type="button">History</button>
+        </nav>
+        <select id="lang-select" class="select" style="width:auto;min-height:38px;padding:4px 10px;font-size:14px;" aria-label="Consultation language">
+          <option value="en-IN">English</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+        </select>
         <span id="mode-badge" class="mode-badge" aria-live="polite">Demo mode</span>
       </div>
     </header>
 
-    <main class="console-grid">
-      <section class="card" aria-labelledby="stage-heading">
-        <h2 id="stage-heading" class="stage-title">Start consultation</h2>
-        <p class="muted">
-          The doctor talks, the patient leaves with a clear record, and the next visit starts with full context.
-        </p>
-        <p class="muted" id="mode-summary">Checking runtime configuration...</p>
+    <div id="visit-stepper" class="stepper" aria-label="Visit workflow steps">
+      <button class="step-pill is-active" data-step="start" type="button">1. Start</button>
+      <button class="step-pill" data-step="consult" type="button">2. Consult</button>
+      <button class="step-pill" data-step="review" type="button">3. Review</button>
+      <button class="step-pill" data-step="sent" type="button">4. Sent</button>
+    </div>
+
+    <main id="visit-view" class="console-grid">
+      <section class="card stack-md" aria-live="polite">
+        <!-- STATE 1: START -->
+        <div id="panel-start" class="stack-md">
+          <div class="row" style="justify-content: space-between;">
+            <div>
+              <h2 class="stage-title">Start consultation</h2>
+              <p class="muted" style="margin:0;">Say or type the patient's mobile number to look up their record.</p>
+            </div>
+            <div class="orb-wrap">
+              <button id="orb-start" class="mic-orb" data-state="idle" type="button" aria-label="Toggle voice input (Space)">
+                <svg class="icon" style="width:28px;height:28px;"><use href="/static/icons/sprite.svg#icon-mic"/></svg>
+              </button>
+              <span class="orb-label">Space to speak</span>
+            </div>
+          </div>
+
+          <div class="command-chips" aria-live="polite">
+            <button class="cmd-chip" data-cmd="new_visit" type="button">New visit</button>
+            <button class="cmd-chip" data-cmd="history" type="button">History</button>
+            <button class="cmd-chip" data-cmd="end_visit" type="button">End visit</button>
+            <button class="cmd-chip" data-cmd="send" type="button">Send</button>
+            <button class="cmd-chip" data-cmd="read_aloud" type="button">Read aloud</button>
+          </div>
+
+          <div class="phone-field-wrap">
+            <label class="field-label" for="phone-input">Patient mobile number</label>
+            <div id="phone-box" class="phone-input-box">
+              <span class="phone-prefix">+91</span>
+              <input id="phone-input" class="phone-input" type="tel" inputmode="numeric" maxlength="11" placeholder="98765 43210" value="98765 43210">
+              <span id="phone-valid-icon" class="phone-status-icon hidden" aria-hidden="true">
+                <svg class="icon"><use href="/static/icons/sprite.svg#icon-check"/></svg>
+              </span>
+            </div>
+            <span id="phone-reason" class="phone-reason"></span>
+          </div>
+
+          <div class="row">
+            <button id="btn-lookup" class="btn btn-primary" type="button">Look up &amp; send OTP</button>
+            <button id="btn-to-consult" class="btn" type="button">Preview Consult &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STATE 2: CONSULT -->
+        <div id="panel-consult" class="stack-md hidden">
+          <div class="row" style="justify-content: space-between;">
+            <div>
+              <h2 class="stage-title">Live consultation</h2>
+              <p class="muted" style="margin:0;">Recording and transcribing live. Say "end visit" or press Space to finish.</p>
+            </div>
+            <div class="orb-wrap">
+              <button id="orb-consult" class="mic-orb" data-state="listening" type="button" aria-label="Listening (Space to stop)">
+                <svg class="icon" style="width:28px;height:28px;"><use href="/static/icons/sprite.svg#icon-mic"/></svg>
+              </button>
+              <span class="orb-label">Listening...</span>
+            </div>
+          </div>
+
+          <div class="transcript-box" aria-live="polite">
+            <div class="transcript-line" data-speaker="doctor">
+              <span class="speaker-tag">Doctor</span>
+              <span>Namaste Aarav ji, kya takleef hai?</span>
+            </div>
+            <div class="transcript-line" data-speaker="patient">
+              <span class="speaker-tag">Patient</span>
+              <span>मुझे दो दिन से बुखार और खांसी है।</span>
+            </div>
+            <div class="transcript-line" data-speaker="doctor">
+              <span class="speaker-tag">Doctor</span>
+              <span>Take Paracetamol 500 mg after food twice a day for 3 days.</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="btn-end-visit" class="btn btn-primary" type="button">End visit &amp; extract</button>
+          </div>
+        </div>
+
+        <!-- STATE 3: REVIEW -->
+        <div id="panel-review" class="stack-md hidden">
+          <div>
+            <h2 class="stage-title">Review structured report</h2>
+            <p class="muted" style="margin:0;">Every field links to its transcript line. Approve before sending to the patient.</p>
+          </div>
+
+          <div class="diff-strip">
+            <strong>Changes since last visit:</strong>
+            <span class="med-chip">+ Paracetamol 500 mg</span>
+            <span class="muted">Pantoprazole 40 mg unchanged</span>
+          </div>
+
+          <div class="review-field">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Paracetamol 500 mg</strong>
+              <button class="source-tag" type="button">Line #3</button>
+            </div>
+            <span class="muted">1 tablet • twice a day • after food • 3 days</span>
+          </div>
+
+          <div class="review-field needs-review">
+            <div class="row" style="justify-content: space-between;">
+              <strong>Follow-up <span class="flag-label">Check this</span></strong>
+              <button class="source-tag" type="button">Line #3</button>
+            </div>
+            <span class="muted">After 3 days if fever persists</span>
+          </div>
+
+          <div class="row">
+            <button id="btn-approve-send" class="btn btn-primary" type="button">Approve &amp; send</button>
+          </div>
+        </div>
+
+        <!-- STATE 4: SENT -->
+        <div id="panel-sent" class="stack-md hidden">
+          <div>
+            <h2 class="stage-title">Report approved &amp; ready</h2>
+            <p class="muted" style="margin:0;">Generated from the recorded visit, approved by Dr. Demo.</p>
+          </div>
+
+          <div class="schedule-strip">
+            <div class="schedule-col">
+              <h4>Morning</h4>
+              <div class="schedule-chip"><span>Paracetamol 500 mg</span><span class="muted">After food</span></div>
+            </div>
+            <div class="schedule-col">
+              <h4>Afternoon</h4>
+              <span class="muted">No medicines</span>
+            </div>
+            <div class="schedule-col">
+              <h4>Night</h4>
+              <div class="schedule-chip"><span>Paracetamol 500 mg</span><span class="muted">After food</span></div>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="listen-pill" type="button">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-speaker"/></svg>
+              <span>Listen (English)</span>
+            </button>
+            <button class="btn" type="button">
+              <svg class="icon"><use href="/static/icons/sprite.svg#icon-print"/></svg>
+              <span>Save as PDF</span>
+            </button>
+            <button id="btn-new-visit" class="btn" type="button">Start new visit</button>
+          </div>
+        </div>
       </section>
 
-      <aside class="card" aria-label="Patient and runtime status">
-        <h2 class="stage-title" style="font-size: 20px;">Clinic status</h2>
-        <p class="muted">Dr. Demo — Synthetic clinic</p>
-        <ul id="notice-list" class="notice-list">
-          <li class="notice-item">Loading configuration...</li>
-        </ul>
+      <!-- RIGHT RAIL: PATIENT + SIMULATED PHONE -->
+      <aside class="stack-md">
+        <div class="card stack-sm">
+          <h2 class="section-title">Patient rail</h2>
+          <div><strong id="rail-name">Aarav Sharma (Synthetic)</strong></div>
+          <div class="muted tabular" id="rail-phone">+91 98765 43210 • 3 prior visits</div>
+          <ul id="notice-list" class="notice-list">
+            <li class="notice-item">Loading configuration...</li>
+          </ul>
+        </div>
+
+        <div class="patient-phone" aria-label="Simulated patient phone">
+          <div class="patient-phone-bar"></div>
+          <div class="patient-sms">
+            <span>Your Vaani code is</span>
+            <span class="patient-sms-code">482917</span>
+          </div>
+          <p class="muted" style="margin: var(--space-2) 0 0 0;">Demo: in production this arrives by SMS/WhatsApp.</p>
+        </div>
       </aside>
+    </main>
+
+    <!-- HISTORY TAB -->
+    <main id="history-view" class="card stack-md hidden" style="margin-top: var(--space-6);">
+      <h2 class="stage-title">Patient visit history</h2>
+      <p class="story-card">
+        Aarav visited on <span class="date-chip">16 Oct</span> for seasonal viral fever and cough, and returned on
+        <span class="date-chip">10 Nov</span> for morning acidity. On <span class="date-chip">27 Nov</span>, mild fever recurred.
+        <span class="muted">Summary of recorded visits, not a diagnosis.</span>
+      </p>
+      <div class="facts-row">
+        <div class="fact-box"><div class="fact-label">Ongoing medicines</div><div class="fact-val">Pantoprazole 40 mg</div></div>
+        <div class="fact-box"><div class="fact-label">Follow-up due</div><div class="fact-val">In 5 days</div></div>
+        <div class="fact-box"><div class="fact-label">Last visit</div><div class="fact-val">3 days ago</div></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-node">
+          <strong>27 Nov — Recurring seasonal fever</strong>
+          <blockquote class="patient-quote">हल्का बुखार वापस आया है और कमजोरी लग रही है।</blockquote>
+          <div class="row"><span class="med-chip">Pantoprazole 40 mg</span><span class="med-chip">Dolo 650 mg</span></div>
+        </div>
+      </div>
     </main>
 
     <footer class="footer">

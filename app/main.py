@@ -40,3 +40,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 def serve_index() -> FileResponse:
     """Serve the main Vaani console shell."""
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/ui", include_in_schema=False)
+def serve_ui_gallery() -> FileResponse:
+    """Serve the hidden UI component gallery for design review."""
+    return FileResponse(STATIC_DIR / "ui.html")

@@ -1,0 +1,60 @@
+"""Phase 2 tests: /ui gallery, 4-state shell, self-hosted assets, zero third-party URLs."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+STATIC_DIR = Path(__file__).resolve().parents[1] / "app" / "static"
+
+
+def test_ui_gallery_serves_all_components() -> None:
+    client = TestClient(app)
+    res = client.get("/ui")
+    assert res.status_code == 200
+    for marker in (
+        "1. Mic Orb",
+        "2. Phone Field",
+        "4. Command Chips",
+        "6. Pre-visit Brief",
+        "8. Schedule Strip",
+        "9. WhatsApp Preview",
+        "10. Listen",
+        "11. Skeletons",
+    ):
+        assert marker in res.text
+
+
+def test_index_has_four_states_and_history() -> None:
+    client = TestClient(app)
+    res = client.get("/")
+    assert res.status_code == 200
+    for panel_id in ("panel-start", "panel-consult", "panel-review", "panel-sent", "history-view"):
+        assert panel_id in res.text
+
+
+def test_self_hosted_fonts_and_icons_served() -> None:
+    client = TestClient(app)
+    for asset in (
+        "/static/fonts/inter-400.woff2",
+        "/static/fonts/newsreader-400.woff2",
+        "/static/fonts/noto-devanagari-400.woff2",
+        "/static/icons/sprite.svg",
+        "/static/css/tokens.css",
+        "/static/css/base.css",
+        "/static/css/components.css",
+    ):
+        res = client.get(asset)
+        assert res.status_code == 200, f"Missing static asset: {asset}"
+
+
+def test_zero_third_party_urls_in_static_assets() -> None:
+    external_re = re.compile(r"https?://(?!localhost\b)", re.IGNORECASE)
+    for path in STATIC_DIR.rglob("*"):
+        if path.suffix in (".html", ".css", ".js"):
+            content = path.read_text(encoding="utf-8")
+            assert not external_re.search(content), f"External URL found in {path}"
