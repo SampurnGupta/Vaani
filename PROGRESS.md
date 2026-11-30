@@ -1,18 +1,21 @@
 # PROGRESS
 
-## Current phase: 8: Report, Listen, delivery (complete) -> Next: Phase 9
+## Current phase: 10: Hardening and submission pack (COMPLETE — gate-10)
 
 ## Task log
-- [x] Gate 0-7 : evidence: `58 passed`, `gate-0` through `gate-7` tagged.
-- [x] 8.1-8.4 Public `/r/{token}` report page, translation, Listen TTS, print CSS : evidence: `app/routes/report.py`, `app/services/report.py`, `app/prompts/translate_report.md`, `app/static/report.html`, `app/static/js/report.js`, `@media print` in `app/static/css/base.css`.
-- [x] 8.5-8.6 WhatsApp `wa.me` + Twilio sandbox adapter + Sent panel : evidence: `app/providers/messaging/live.py`, `POST /api/visits/{id}/send` in `app/routes/visits.py`, Sent panel in `app/static/index.html` and `app/static/js/app.js`.
-- [x] Gate 8 checks : evidence: `.\.venv\Scripts\pytest.exe -q` -> `61 passed` (public `/r/{token}` without login, translation preserves drug names/numbers, full E2E Demo flow).
+- [x] Gate 0-8 : evidence: `61 passed`, `gate-0` through `gate-8` tagged.
+- [x] 9.1-9.5 Voice intent parser & polish : evidence: `app/services/intent.py`, `app/prompts/intent.md`, `app/routes/intent.py`, command chips + Esc/Space keyboard shortcuts in `app/static/js/app.js`; `86 passed` (24 intent test cases); tagged `gate-9`.
+- [x] 10.1 README.md : evidence: architecture Mermaid diagram, provider dependency table, Demo vs Live table, env vars, deployment notes, limitations & roadmap.
+- [x] 10.2 Docker no-key boot : evidence: `docker compose up --build -d` -> `/api/health` all `demo`, `/` shows `Demo mode`, `/r/demo-seed-aarav-v3` serves public report.
+- [x] 10.3-10.4 Secrets audit & own-code count : evidence: secrets grep clean (0 matches); `5,626` authored code lines across `app/` + `tests/`; `.\.venv\Scripts\pytest.exe -q` -> `86 passed`.
+- [x] 10.6-10.7 Demo script & deck notes : evidence: `docs/demo-script.md` and `docs/deck-notes.md`.
 
 ## Decisions
-- 2026-11-30 Twilio WhatsApp sandbox adapter implemented with `httpx` (no extra SDK dependency); not verified against a live Twilio sandbox (marked in Known limitations).
+- 2026-11-30 Stack: Python 3.12 (Docker) + FastAPI + uvicorn + pydantic v2 + httpx + stdlib sqlite3 + vanilla ES modules.
+- 2026-11-30 STT: Sarvam AI (`saaras:v4`, `mode="codemix"`). LLM: Groq (`llama-3.3-70b-versatile`). TTS: Browser `speechSynthesis`.
 
 ## Blockers / questions for the user
-- None. Proceeding to Phase 9 & Phase 10.
+- None. All gates `gate-0` through `gate-10` passed.
 
 ## Ideas (not built)
 - Production speaker diarization via Sarvam AI batch STT (`with_diarization=True`).
