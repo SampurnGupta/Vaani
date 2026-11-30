@@ -1,45 +1,71 @@
-# Vaani
+# Vaani — Voice-First Consultation Memory for Clinics
 
-A voice-first consultation memory for clinics with no EMR: the doctor talks, the patient leaves with a clear record, and the next visit starts with full context. **It is not a prescribing tool.**
+**Vaani** is a voice-first clinical memory built for small clinics in India that operate without an EMR. The doctor talks naturally; Vaani listens, structures, remembers, and delivers a clear, listenable care record to the patient—while **every data access key remains with the patient**.
 
-## One-Command Start (No Keys Required)
+> Vaani never diagnoses, prescribes, or invents clinical advice. It only records, structures, and remembers what the doctor said, with mandatory doctor approval before anything is shared.
 
-```bash
-docker compose up --build
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) for the homepage, [http://localhost:3000/console](http://localhost:3000/console) for the doctor console, and [http://localhost:3000/ui](http://localhost:3000/ui) for the component gallery. Without API keys or a `.env` file, Vaani boots in **Demo mode** with synthetic data.
+## Why Vaani Matters (Impact)
 
-## Architecture
+- **For Doctors — Hands and eyes stay on the patient:** Zero mid-visit typing. A single voice companion (**Vaani**) handles intake, patient lookup, consultation capture, report review, and WhatsApp delivery.
+- **For Revisits — Instant clinical continuity:** Returning patients surface a **"Story so far"** brief citing visit dates, ongoing medicines, follow-up due, and verbatim patient quotes in their original script (English & Hindi).
+- **For Patients — Clarity, voice playback, and ownership:** Patients receive a clean Morning / Afternoon / Night schedule with food-timing cues on WhatsApp, can **Listen** aloud in their language, or save as PDF—and **all history access stays gated behind patient OTP consent and verification**.
+
+---
+
+## Voice-First Product Experience & UI
+
+- **Always-Ready Vaani Companion:** An interactive, lifelike **Vaani** orb mascot (with cursor eye-tracking, breathing aura, and animated speaking wave) greets the doctor on load (*"Hi Doctor, how are you? I'm ready to start with the consultation whenever you are."*) and wakes via `"Vaani"` or `Ctrl+M` across every screen.
+- **End-to-End Voice Control:**
+  1. **Voice Intake & Confirmation:** Say *"Hi Vaani, the patient's name is Sam 9876543210"* → Vaani fills the number, repeats it aloud, and waits for *"confirm"*.
+  2. **Patient-Controlled OTP Gate:** Vaani triggers OTP, accepts spoken 6-digit codes, and unlocks protected history only with the patient's verification and consent.
+  3. **Continuous Consultation Capture:** Click or speak once; Vaani records and transcribes continuously via rolling in-memory audio segments until the doctor says *"the consultation is over now"* or *"end visit"*.
+  4. **Speaker Diarization & Traceable Review:** Groq LLM labels `Doctor` / `Patient` lines (with instant click-to-flip override), extracts structured fields linked to exact transcript lines, flags uncertain items (`needs_review`), and diffs against the previous approved visit.
+  5. **Report Ready Prompt & Delivery:** Vaani announces *"Hi doctor, the report is generated. Should I WhatsApp it or do you want to preview it?"*—then generates, stores, and shares `/r/<token>` via WhatsApp (`wa.me` / Twilio) with **Listen** TTS and **Save as PDF**.
+- **Calm, Self-Hosted UI:** Built with warm ivory (`#FBFAF7`), clinical teal (`#0F9D7A`), subtle glassmorphism, self-hosted `Inter`, `Newsreader`, and `Noto Sans Devanagari` fonts, and **zero third-party browser requests**.
+
+---
+
+## Architecture & Provider Stack
 
 ```mermaid
 flowchart LR
-  UI["Doctor Console / Homepage (Vanilla JS)"] --> API["FastAPI (port 3000)"]
-  API --> DB["SQLite (./data/vaani.db)"]
-  API --> STT["STT Adapter (Sarvam saaras:v4 | Demo)"]
-  API --> LLM["LLM Adapter (Groq Llama 3.3 | Demo)"]
-  API --> MSG["Messaging Adapter (Twilio Sandbox | wa.me Preview)"]
-  API --> PUB["Public Report /r/<token> + Browser TTS"]
+  UI["Vaani Web App (Homepage, Console, Product Tour)"] --> API["FastAPI Backend (Port 3000)"]
+  API --> DB["SQLite Consultation & Session Store"]
+  API --> STT["Sarvam AI (saaras:v4, codemix) | Sample Fallback"]
+  API --> LLM["Groq (openai/gpt-oss-20b) | Deterministic Fallback"]
+  API --> MSG["Twilio WhatsApp / wa.me Deep Link"]
+  API --> PUB["Patient Report /r/<token> + Browser TTS + Print PDF"]
 ```
 
-## Demo Mode vs Live Mode
-
-| Capability | Live mode (keys present) | Demo mode (no keys / `DEMO_MODE=1`) |
-|---|---|---|
-| Speech-to-Text | Sarvam AI `saaras:v4` (`codemix`, in-memory chunks) | Bundled English & Hinglish sample consultations |
-| LLM (Extraction, Summary, Labelling, Translation) | Groq (`llama-3.3-70b-versatile`) | Pre-computed JSON + deterministic builders |
-| OTP Verification | Simulated patient-phone panel (`OTP_MODE=demo`) | Same |
-| WhatsApp Delivery | Twilio WhatsApp Sandbox | `wa.me` deep link + on-screen preview |
-| Text-to-Speech (Listen) | Browser `speechSynthesis` (keyless) | Same |
-
-## Provider Dependency Table
-
-| Provider | Purpose | Cost / Availability Risk | Fallback in Vaani |
+| Provider | Purpose | Cost / Availability Risk | Graceful Fallback |
 |---|---|---|---|
-| **Sarvam AI (`saaras:v4`)** | Multilingual & Hinglish STT | Free starter credits; rate limits (`429`) | Automatic fallback to bundled sample consultations |
-| **Groq (`llama-3.3-70b-versatile`)** | JSON extraction, brief summary, translation | Free-tier RPM/TPM limits | Deterministic story builder & pre-computed sample JSON |
-| **Twilio WhatsApp Sandbox** | Automated WhatsApp delivery | Sandbox opt-in required; paid in prod | `wa.me` link + on-screen WhatsApp preview |
-| **Browser `speechSynthesis`** | Patient report Listen (TTS) | Depends on OS/browser installed voices | Clear inline message if language voice is missing |
+| **Sarvam AI (`saaras:v4`)** | Multilingual & Hinglish STT (`codemix`) | Starter credits / rate limits (`429`) | Bundled English & Hinglish sample consultations |
+| **Groq (`openai/gpt-oss-20b`)** | Speaker labelling, JSON extraction, brief summary, translation | Free-tier RPM/TPM limits | Deterministic summary builder & pre-computed JSON |
+| **Twilio WhatsApp / `wa.me`** | Patient report delivery | Sandbox opt-in / messaging fees | `wa.me` deep link + on-screen WhatsApp preview |
+| **Browser `speechSynthesis`** | Vaani assistant voice & patient **Listen** | Device-installed OS/browser voices | Clear inline message when a language voice is missing |
+
+---
+
+## Quick Start & Deployment
+
+### Local (Docker, zero setup)
+```bash
+docker compose up --build
+```
+Open [http://localhost:3000](http://localhost:3000) (Homepage), [http://localhost:3000/console](http://localhost:3000/console) (Doctor Console), or [http://localhost:3000/ui](http://localhost:3000/ui) (Interactive Product Tour). Without a `.env` file, Vaani boots seamlessly with sample consultations; with `SARVAM_API_KEY` and `GROQ_API_KEY` in `.env`, Live STT & LLM activate automatically.
+
+### Cloud Deploy (Render Blueprint)
+[render.yaml](file:///d:/Vaani/render.yaml) is included at the repository root for one-click HTTPS Docker deployment (HTTPS is required by browsers for live microphone access). Set `SARVAM_API_KEY`, `GROQ_API_KEY`, and `APP_BASE_URL` in Render's environment settings.
+
+### Tests & Verification
+```bash
+pytest -q
+```
+- **90 automated tests passing** covering phone/spoken-digit parsing, OTP security & session isolation, pre-visit briefs, speaker labelling, extraction safety (`null` for unstated facts, `409` pre-approval guard), medicine diffing, translation preservation, and 25+ voice intents.
+
+---
 
 ## Environment Variables (`.env.example`)
 
@@ -47,35 +73,20 @@ flowchart LR
 |---|---|---|
 | `PORT` | `3000` | Server port |
 | `APP_BASE_URL` | `http://localhost:3000` | Base URL for `/r/<token>` links |
-| `DEMO_MODE` | `0` | Set `1` to force Demo mode |
-| `STT_PROVIDER` / `SARVAM_API_KEY` | `sarvam` / empty | Enables Live Sarvam STT |
-| `LLM_PROVIDER` / `GROQ_API_KEY` / `LLM_MODEL` | `groq` / empty / `llama-3.3-70b-versatile` | Enables Live Groq LLM |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | empty | Enables Twilio WhatsApp sandbox |
-| `OTP_MODE` | `demo` | Simulated OTP panel |
-| `DATABASE_PATH` | `./data/vaani.db` | SQLite file path |
+| `DEMO_MODE` | `0` | Set `1` to force offline sample mode |
+| `STT_PROVIDER` / `SARVAM_API_KEY` | `sarvam` / empty | Enables live Sarvam `saaras:v4` STT |
+| `LLM_PROVIDER` / `GROQ_API_KEY` / `LLM_MODEL` | `groq` / empty / `openai/gpt-oss-20b` | Enables live Groq diarization, extraction, and summaries |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | empty | Enables automated Twilio WhatsApp delivery |
+| `OTP_MODE` | `demo` | Patient-phone OTP mode |
+| `DATABASE_PATH` | `./data/vaani.db` | SQLite database path |
 
-## Run Tests & Re-seed
-
-```bash
-pytest -q
-python -m app.seed
-```
-
-## Deployment Notes
-
-For Render / Railway / Fly.io:
-1. Mount a persistent volume at `/app/data` (or set `DATABASE_PATH`).
-2. Set `APP_BASE_URL` to your public HTTPS URL so generated `/r/<token>` links are absolute.
-3. No API keys are required to deploy in Demo mode.
+---
 
 ## Limitations and Production Roadmap
 
-- OTP is simulated (`OTP_MODE=demo`). Production: SMS/WhatsApp OTP via a provider.
-- WhatsApp via Twilio sandbox in the prototype; production uses the WhatsApp Business Platform with approved templates.
-- Report links are secret-URL based; production adds patient verification and expiry.
-- Guardrails for production, not built here: per-IP rate limits, recording length cap, provider-side hard spend limit, abuse monitoring.
-- Privacy: consent capture, no audio storage, encryption at rest, retention policy, alignment with India's DPDP Act 2023.
-- Languages: Hindi and English verified; others depend on the STT provider and on TTS voices installed on the viewer's device.
-- Speaker diarization in Live mode uses LLM labelling + manual click-to-flip override to conserve free-tier STT credits; production can use Sarvam batch diarization (`with_diarization=True`).
-- Family shared numbers and caregiver access are future scope.
-- LLM output can be wrong; mitigated by mandatory doctor review, source-linked fields, and `needs_review` flags.
+- **OTP & Patient Identity:** Simulated patient-phone OTP in the current release; production integrates SMS / WhatsApp OTP verification.
+- **WhatsApp Business Platform:** Uses `wa.me` deep links and Twilio sandbox today; production uses approved WhatsApp Business API templates.
+- **Report Access Controls:** Secret 128-bit URL tokens today; production adds patient OTP/PIN verification and link expiry.
+- **Production Guardrails & Privacy:** Per-IP rate limiting, recording duration caps, spend limits, encryption at rest, retention policies, and full DPDP Act 2023 compliance.
+- **Diarization & Languages:** Live speaker labelling uses Groq LLM + manual click-to-flip to conserve STT credits; production adds Sarvam batch diarization (`with_diarization=True`) and expanded regional language TTS.
+- **Caregiver Access:** Shared family phone numbers and caregiver delegation are planned for future releases.

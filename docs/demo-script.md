@@ -1,22 +1,23 @@
-# Vaani — 3-Minute Demo Script
+# Vaani — 3-Minute Live Product Demo Script
 
-## Pre-demo reset
+## Pre-demo reset (if needed)
 ```bash
 python -m app.seed
 ```
 
 ## Storyboard (3 minutes)
-1. **Problem & Homepage (0:00 – 0:20):**
-   - Open `http://localhost:3000`. Highlight Doctor & Patient pain points and the `Demo mode` badge.
-   - Click **Start Consultation** (voice-to-text flowing transition into `/console`).
-2. **First Visit / New Patient by Voice & Keys (0:20 – 1:30):**
-   - Press Space (or click the Mic orb) to fill a phone number, or type `9988776655`.
-   - Click **Look up & send OTP**, show the 6-digit code arriving on the **Simulated Patient Phone**, enter name + consent checkbox, and verify OTP.
-   - Run the English sample consultation, show live transcript + click-to-flip speaker tag, click **End visit & extract**.
-   - On Review, hover a medicine to highlight its source line, clear any `Check this` flag, and click **Approve & send**.
-3. **Revisit with Pre-visit Brief (1:30 – 2:20):**
-   - Start a new visit for seeded patient `98765 43210` (Aarav Sharma).
-   - Verify OTP and show the **Pre-visit Brief**: "Story so far" with date chips, 3-fact strip, and expandable timeline with verbatim Devanagari quotes.
-4. **Patient Report, Listen & Safety Close (2:20 – 2:50):**
-   - Open `/r/<token>` (or `/r/demo-seed-aarav-v3`), toggle Hindi, press **Listen** and **Save as PDF**.
-   - Close on safety: *"Vaani never diagnoses or prescribes — it only records, structures, and remembers what the doctor said."*
+1. **Homepage & Vaani Greeting (0:00 – 0:25):**
+   - Open the live app (`/`). Highlight the calm glassmorphic UI, animated background, Doctor & Patient impact cards, and the interactive **Vaani** mascot in the corner.
+   - Click **Start Consultation** — Vaani greets the doctor aloud (*"Hi Doctor, how are you? I'm ready to start with the consultation whenever you are."*) and transitions smoothly into `/console`.
+2. **Voice-First Intake & Patient-Owned OTP (0:25 – 1:15):**
+   - Say *"Hi Vaani, the patient's name is Sam 9876543210"* (or speak/enter `98765 43210` for returning patient Aarav Sharma).
+   - Vaani fills the number, repeats it aloud, and waits for *"confirm"*.
+   - Say *"confirm"* → OTP is sent (shown on the simulated patient phone + popup). Read the 6-digit code aloud or type it to unlock the patient's record.
+3. **Pre-visit Brief & Continuous Consultation (1:15 – 2:10):**
+   - For a returning patient, Vaani speaks the history summary and displays the **Story so far**, ongoing medicines, follow-up due, and verbatim Devanagari quotes. For a new patient, it confirms *"First visit — no previous records."*
+   - Speak naturally during the consultation (or run the sample consultation); click any speaker tag if needed to flip `Doctor` / `Patient`.
+   - Say **"the consultation is over now"** — Vaani stops recording, runs Groq extraction + medicine diff, and prompts: *"Hi doctor, the report is generated. Should I WhatsApp it or do you want to preview it?"*
+4. **Doctor Approval, Patient Report & Close (2:10 – 3:00):**
+   - Hover a field to show source-line traceability, resolve any `Check this` flag, and say **"WhatsApp it"** (or click **Approve & send**).
+   - Open `/r/<token>`, toggle Hindi, press **Listen** and **Save as PDF**.
+   - Close: *"Vaani never diagnoses or prescribes — every record is doctor-approved, and every data access key stays with the patient."*
