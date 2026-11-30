@@ -62,22 +62,21 @@ def parse_intent_rules(text: str, context: str = "start") -> IntentResult:
     if re.search(r"\b(confirm|yes|haan|proceed|send otp|ok send)\b", low):
         return IntentResult(intent="confirm")
 
+    # History lookup with optional phone (check before generic intake)
+    if any(k in low for k in ("history", "purana record", "pichhla", "इतिहास", "पिछला")):
+        parsed = normalize_indian_phone(digits) if digits else None
+        phone = parsed.normalized if (parsed and parsed.valid) else None
+        return IntentResult(intent="lookup_history", phone=phone)
+
     # Patient intake (name + optional phone)
     extracted_name = _extract_patient_name(raw)
     parsed_phone = normalize_indian_phone(digits) if digits else None
-    if extracted_name or (parsed_phone and parsed_phone.valid and "history" not in low):
+    if extracted_name or (parsed_phone and parsed_phone.valid):
         return IntentResult(
             intent="intake_patient",
             name=extracted_name,
             phone=parsed_phone.normalized if (parsed_phone and parsed_phone.valid) else None,
         )
-
-    # History lookup with optional phone
-    if any(k in low for k in ("history", "purana record", "pichhla", "इतिहास", "पिछला")):
-        digits = extract_spoken_digits(raw)
-        parsed = normalize_indian_phone(digits) if digits else None
-        phone = parsed.normalized if (parsed and parsed.valid) else None
-        return IntentResult(intent="lookup_history", phone=phone)
 
     if any(k in low for k in ("new visit", "naya visit", "nayi visit", "नया विजिट", "start over")):
         return IntentResult(intent="new_visit")
